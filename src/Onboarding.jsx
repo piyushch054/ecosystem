@@ -226,11 +226,11 @@ const organizationSetupSteps = [
 
 const ownerSetupSteps = [
   ["Welcome & business profile", "Confirm the organization identity and business contact details."],
-  ["Jewelry configuration", "Set your business type, purity standards, and metals."],
-  ["Tax & invoice settings", "Configure GST, invoice numbering, and preferences."],
-  ["Store operations", "Set up branches, stock defaults, and numbering settings."],
-  ["Opening inventory", "Upload opening inventory or skip for now."],
-  ["Launch readiness", "Review your final setup and provision your organization workspace."],
+  ["Jewellery configuration", "Set metal types, purity standards and product categories."],
+  ["Tax & invoice settings", "Configure GST, invoice numbering and document preferences."],
+  ["Store operations", "Set payment modes, stock defaults and branch operating settings."],
+  ["Opening inventory", "Choose how opening jewellery stock will be brought into the system."],
+  ["Launch readiness", "Review operational setup and launch the organization workspace."],
 ];
 
 const emptyOrganizationForm = {
@@ -576,8 +576,39 @@ function DocumentVerificationDialog({ type, onClose }) {
   );
 }
 
-function OwnerFirstLoginSetupPage({ onBack, onNavigate, onAdminSetup, onReset }) {
+function OwnerFirstLoginSetupPage({ onBack, onNavigate, onAdminSetup, onReset, profile }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
+  const [taxSettings, setTaxSettings] = useState({
+    gstStatus: "GST registered",
+    invoicePrefix: "SHJ",
+    nextInvoiceNumber: "1",
+    taxDisplayMethod: "Price inclusive of GST",
+  });
+  const [paymentModes, setPaymentModes] = useState(["Cash", "UPI", "Debit / Credit Card", "Bank Transfer"]);
+  const [stockSetupMethod, setStockSetupMethod] = useState("Excel / CSV Import");
+  const [stockEffectiveDate, setStockEffectiveDate] = useState("2026-03-11");
+  const [inventoryMethod, setInventoryMethod] = useState("Excel / CSV import");
+  const [launchConfirmed, setLaunchConfirmed] = useState(false);
+  const taxStep = activeStep === 2;
+  const storeStep = activeStep === 3;
+  const inventoryStep = activeStep === 4;
+  const launchStep = activeStep === 5;
+  const resetOwnerSetup = () => {
+    setActiveStep(0);
+    setTaxSettings({
+      gstStatus: "GST registered",
+      invoicePrefix: "SHJ",
+      nextInvoiceNumber: "1",
+      taxDisplayMethod: "Price inclusive of GST",
+    });
+    setPaymentModes(["Cash", "UPI", "Debit / Credit Card", "Bank Transfer"]);
+    setStockSetupMethod("Excel / CSV Import");
+    setStockEffectiveDate("2026-03-11");
+    setInventoryMethod("Excel / CSV import");
+    setLaunchConfirmed(false);
+    onReset();
+  };
 
   return (
     <div className="min-h-screen bg-[#FAFAFB] text-ink">
@@ -602,25 +633,38 @@ function OwnerFirstLoginSetupPage({ onBack, onNavigate, onAdminSetup, onReset })
             <button type="button" className="inline-flex h-[30px] items-center gap-[5px] rounded-[7px] border border-blue-100 bg-blue-50 px-[9px] text-[10px] font-medium text-primary">
               <LogIn size={12} />Login Screen
             </button>
-            <button type="button" onClick={onReset} className="inline-flex h-[30px] items-center gap-[5px] rounded-[7px] border border-line bg-white px-[9px] text-[10px] font-medium text-ink hover:bg-slate-50">
+            <button type="button" onClick={resetOwnerSetup} className="inline-flex h-[30px] items-center gap-[5px] rounded-[7px] border border-line bg-white px-[9px] text-[10px] font-medium text-ink hover:bg-slate-50">
               <RotateCcw size={12} />Reset
             </button>
           </div>
         </section>
 
-        <div className="mt-[13px] grid min-w-0 gap-[12px] lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="mt-[13px] grid min-w-0 gap-[12px] md:grid-cols-[182px_minmax(0,1fr)]">
           <aside className={`${panel} flex min-w-0 flex-col p-[9px]`}>
             <h2 className="mb-[7px] px-[5px] text-[9px] font-semibold tracking-[0.04em] text-muted">OWNER SETUP JOURNEY</h2>
             <ol className="flex flex-1 flex-col justify-between">
               {ownerSetupSteps.map(([title, description], index) => {
-                const active = index === 0;
+                const active = index === activeStep;
+                const completed = index < activeStep;
                 return (
-                  <li key={title} aria-current={active ? "step" : undefined} className={`flex min-w-0 gap-[7px] rounded-[7px] px-[6px] py-[6px] ${active ? "bg-blue-50" : ""}`}>
-                    <span className={`mt-[1px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border text-[8px] font-semibold ${active ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-muted"}`}>{index + 1}</span>
-                    <span className="min-w-0">
-                      <span className={`block text-[10px] font-medium leading-[13px] ${active ? "text-primary" : "text-ink"}`}>{title}</span>
-                      <span className="mt-[2px] block text-[8px] leading-[11px] text-muted">{description}</span>
-                    </span>
+                  <li key={title} aria-current={active ? "step" : undefined} className={`min-w-0 rounded-[7px] ${active ? "bg-blue-50" : ""}`}>
+                    {index === 0 || index === 2 || index === 3 || index === 4 || index === 5 ? (
+                      <button type="button" onClick={() => setActiveStep(index)} className="flex w-full min-w-0 gap-[7px] px-[6px] py-[6px] text-left">
+                        <span className={`mt-[1px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border text-[8px] font-semibold ${completed ? "border-emerald-500 bg-emerald-500 text-white" : active ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-muted"}`}>{completed ? <Check size={10} /> : index + 1}</span>
+                        <span className="min-w-0">
+                          <span className={`block text-[10px] font-medium leading-[13px] ${active ? "text-primary" : "text-ink"}`}>{title}</span>
+                          <span className="mt-[2px] block text-[8px] leading-[11px] text-muted">{description}</span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="flex min-w-0 gap-[7px] px-[6px] py-[6px]">
+                        <span className={`mt-[1px] flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full border text-[8px] font-semibold ${completed ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-200 bg-white text-muted"}`}>{completed ? <Check size={10} /> : index + 1}</span>
+                        <span className="min-w-0">
+                          <span className="block text-[10px] font-medium leading-[13px] text-ink">{title}</span>
+                          <span className="mt-[2px] block text-[8px] leading-[11px] text-muted">{description}</span>
+                        </span>
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -630,30 +674,174 @@ function OwnerFirstLoginSetupPage({ onBack, onNavigate, onAdminSetup, onReset })
           <section className={`${panel} min-w-0 overflow-hidden`}>
             <div className="flex items-start justify-between gap-3 px-[14px] py-[11px]">
               <div>
-                <h2 className="text-[13px] font-semibold leading-[17px] text-ink">Welcome &amp; business profile</h2>
-                <p className="mt-[2px] text-[10px] leading-[14px] text-muted">Confirm the organization identity and business contact details.</p>
+                <h2 className={`${launchStep ? "text-[16px] leading-[20px]" : "text-[13px] leading-[17px]"} font-semibold text-ink`}>{launchStep ? "Launch readiness" : inventoryStep ? "Opening inventory" : storeStep ? "Store operations" : taxStep ? "Tax & invoice settings" : "Welcome & business profile"}</h2>
+                <p className="mt-[2px] text-[10px] leading-[14px] text-muted">{launchStep ? "Review operational setup and launch the organization workspace." : inventoryStep ? "Choose how opening jewellery stock will be brought into the system." : storeStep ? "Set payment modes, stock defaults and branch operating settings." : taxStep ? "Configure GST, invoice numbering and document preferences." : "Confirm the organization identity and business contact details."}</p>
               </div>
-              <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-[8px] py-[3px] text-[9px] font-medium text-primary">Step 1 of 6</span>
+              <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-[8px] py-[3px] text-[9px] font-medium text-primary">Step {activeStep + 1} of 6</span>
             </div>
-            <div className="h-[3px] bg-slate-100"><div className="h-full w-[16.67%] bg-primary" /></div>
+            <div className="h-[3px] bg-slate-100"><div className={`h-full ${launchStep ? "w-full" : inventoryStep ? "w-5/6" : storeStep ? "w-2/3" : taxStep ? "w-1/2" : "w-[16.67%]"} bg-primary`} /></div>
 
             <form onSubmit={(event) => event.preventDefault()}>
-              <div className="px-[14px] pb-[13px] pt-[11px] sm:px-[16px]">
-                <h3 className="mb-[8px] text-[9px] font-semibold tracking-[0.05em] text-muted">CONFIRM BUSINESS PROFILE</h3>
-                <section aria-label="Business profile" className="rounded-[7px] border border-line bg-white px-[9px]">
-                  {["Organization", "Legal name", "Business email", "GSTIN", "Address", "Primary owner"].map((label, index, rows) => (
-                    <div key={label} className={`grid min-h-[25px] grid-cols-[34%_minmax(0,1fr)] items-center gap-[8px] py-[5px] text-[9px] leading-[12px] ${index < rows.length - 1 ? "border-b border-slate-100" : ""}`}>
-                      <span className="text-muted">{label}</span>
-                      <span aria-hidden="true" />
-                    </div>
-                  ))}
-                </section>
-              </div>
+              {launchStep ? (
+                <div className="px-[14px] pb-[10px] pt-[23px] sm:px-[16px]">
+                  <section aria-label="Setup summary" className="overflow-hidden rounded-[8px] border border-line bg-white">
+                    {[
+                      ["Organization", "Shree Jewellers"],
+                      ["Workspace code", "JWL-145"],
+                      ["Branches", "1"],
+                      ["Employees", "0"],
+                      ["Modules enabled", "12"],
+                      ["Metals enabled", "Gold, Silver, Diamond, Platinum, Gemstones"],
+                      ["Purities enabled", "24K, 22K, 18K, 14K, 925 Silver, 950 Platinum"],
+                      ["Product categories", "Rings, Necklaces, Earrings, Bangles, Chains, Pendants, Coins & Bars"],
+                      ["Payment modes", "Cash, UPI, Debit / Credit Card, Bank Transfer"],
+                      ["Opening stock method", "Excel / CSV import"],
+                    ].map(([label, value], index, rows) => (
+                      <div key={label} className={`grid min-h-[27px] grid-cols-[18%_minmax(0,1fr)] items-center gap-[8px] px-[9px] py-[5px] text-[9px] leading-[12px] ${index < rows.length - 1 ? "border-b border-slate-100" : ""}`}>
+                        <span className="text-muted">{label}</span>
+                        <span className="min-w-0 break-words font-semibold text-ink">{value}</span>
+                      </div>
+                    ))}
+                  </section>
+                  <label className="mt-[9px] flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-[8px] border border-line bg-slate-50 px-[10px] py-[6px]">
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-semibold leading-[13px] text-ink">I have reviewed the setup and am ready to launch</span>
+                      <span className="mt-[1px] block text-[8px] leading-[11px] text-muted">Completes guided onboarding and opens your dashboard.</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={launchConfirmed}
+                      onChange={(event) => setLaunchConfirmed(event.target.checked)}
+                      className="h-[15px] w-[15px] shrink-0 rounded border-line accent-primary"
+                    />
+                  </label>
+                </div>
+              ) : inventoryStep ? (
+                <div className="px-[8px] pb-[10px] pt-[10px] sm:px-[9px]">
+                  <h3 className="mb-[8px] text-[8px] font-semibold tracking-[0.04em] text-muted">OPENING INVENTORY MIGRATION</h3>
+                  <div className="grid min-w-0 grid-cols-1 gap-[6px] sm:grid-cols-2">
+                    {[
+                      ["Excel / CSV import", "Upload item codes, metal, purity, weights, stones, cost & branch."],
+                      ["Enter stock manually", "Create products and opening quantities directly in inventory."],
+                      ["Migrate existing system", "Use a structured migration template and reconciliation report."],
+                      ["Start with empty inventory", "Add products and receive stock after launch."],
+                    ].map(([method, description]) => {
+                      const selected = inventoryMethod === method;
+                      return (
+                        <label key={method} className={`flex min-h-[45px] min-w-0 cursor-pointer items-center gap-[7px] rounded-[7px] border px-[8px] py-[5px] ${selected ? "border-blue-300 bg-blue-50" : "border-line bg-white"}`}>
+                          <input
+                            type="radio"
+                            name="openingInventoryMethod"
+                            value={method}
+                            checked={selected}
+                            onChange={() => setInventoryMethod(method)}
+                            className="h-[13px] w-[13px] shrink-0 accent-primary"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[9px] font-semibold leading-[12px] text-ink">{method}</span>
+                            <span className="mt-[1px] block text-[8px] leading-[10px] text-muted">{description}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : storeStep ? (
+                <div className="px-[8px] pb-[10px] pt-[10px] sm:px-[9px]">
+                  <h3 className="mb-[8px] text-[8px] font-semibold tracking-[0.04em] text-muted">STORE OPERATIONS DEFAULTS</h3>
+                  <div className="grid min-w-0 grid-cols-1 gap-[6px] sm:grid-cols-2">
+                    {[
+                      ["Cash", "Allow at POS billing & receipts."],
+                      ["UPI", "Allow at POS billing & receipts."],
+                      ["Debit / Credit Card", "Allow at POS billing & receipts."],
+                      ["Bank Transfer", "Allow at POS billing & receipts."],
+                      ["Gift Card / Store Credit", "Allow at POS billing & receipts."],
+                      ["Customer Advance", "Allow at POS billing & receipts."],
+                    ].map(([mode, description]) => {
+                      const selected = paymentModes.includes(mode);
+                      return (
+                        <label key={mode} className={`flex min-h-[45px] min-w-0 cursor-pointer items-center gap-[7px] rounded-[7px] border px-[8px] py-[5px] ${selected ? "border-blue-300 bg-blue-50" : "border-line bg-white"}`}>
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => setPaymentModes((current) => selected ? current.filter((item) => item !== mode) : [...current, mode])}
+                            className="h-[13px] w-[13px] shrink-0 accent-primary"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[9px] font-semibold leading-[12px] text-ink">{mode}</span>
+                            <span className="mt-[1px] block text-[8px] leading-[10px] text-muted">{description}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-[10px] grid min-w-0 grid-cols-1 gap-[10px] sm:grid-cols-2">
+                    <OrganizationSetupField
+                      id="ownerStockSetupMethod"
+                      label="Opening stock setup method"
+                      value={stockSetupMethod}
+                      onChange={(event) => setStockSetupMethod(event.target.value)}
+                      dropdown
+                    />
+                    <OrganizationSetupField
+                      id="ownerStockEffectiveDate"
+                      label="Opening stock effective date"
+                      type="date"
+                      value={stockEffectiveDate}
+                      onChange={(event) => setStockEffectiveDate(event.target.value)}
+                    />
+                  </div>
+                </div>
+              ) : taxStep ? (
+                <div className="px-[14px] pb-[13px] pt-[11px] sm:px-[16px]">
+                  <h3 className="mb-[10px] text-[9px] font-semibold tracking-[0.05em] text-muted">TAX AND INVOICE CONFIGURATION</h3>
+                  <div className="grid min-w-0 grid-cols-1 gap-x-[10px] gap-y-[10px] sm:grid-cols-2">
+                    <OrganizationSetupField
+                      id="ownerGstStatus"
+                      label="GST registration status *"
+                      value={taxSettings.gstStatus}
+                      onChange={(event) => setTaxSettings((current) => ({ ...current, gstStatus: event.target.value }))}
+                      dropdown
+                    />
+                    <OrganizationSetupField
+                      id="ownerInvoicePrefix"
+                      label="Invoice prefix *"
+                      value={taxSettings.invoicePrefix}
+                      onChange={(event) => setTaxSettings((current) => ({ ...current, invoicePrefix: event.target.value }))}
+                    />
+                    <OrganizationSetupField
+                      id="ownerNextInvoiceNumber"
+                      label="Next invoice number *"
+                      value={taxSettings.nextInvoiceNumber}
+                      onChange={(event) => setTaxSettings((current) => ({ ...current, nextInvoiceNumber: event.target.value }))}
+                    />
+                    <OrganizationSetupField
+                      id="ownerTaxDisplayMethod"
+                      label="Tax display method *"
+                      value={taxSettings.taxDisplayMethod}
+                      onChange={(event) => setTaxSettings((current) => ({ ...current, taxDisplayMethod: event.target.value }))}
+                      dropdown
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="px-[14px] pb-[13px] pt-[11px] sm:px-[16px]">
+                  <h3 className="mb-[8px] text-[9px] font-semibold tracking-[0.05em] text-muted">CONFIRM BUSINESS PROFILE</h3>
+                  <section aria-label="Business profile" className="rounded-[7px] border border-line bg-white px-[9px]">
+                    {profile.map(([label, value], index) => (
+                      <div key={label} className={`grid min-h-[25px] grid-cols-[34%_minmax(0,1fr)] items-center gap-[8px] py-[5px] text-[9px] leading-[12px] ${index < profile.length - 1 ? "border-b border-slate-100" : ""}`}>
+                        <span className="text-muted">{label}</span>
+                        <span className="min-w-0 break-words font-medium text-ink">{value}</span>
+                      </div>
+                    ))}
+                  </section>
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-[8px] border-t border-line px-[14px] py-[10px] sm:px-[16px]">
                 <button type="button" className="inline-flex h-[30px] items-center gap-[5px] rounded-[6px] border border-line bg-white px-[10px] text-[10px] font-medium text-ink hover:bg-slate-50"><Save size={11} />Save draft</button>
                 <div className="flex items-center gap-[6px]">
-                  <button type="button" onClick={onAdminSetup} className="inline-flex h-[30px] items-center gap-[3px] rounded-[6px] border border-line bg-white px-[10px] text-[10px] font-medium text-ink hover:bg-slate-50"><ChevronLeft size={12} />Back</button>
-                  <button type="button" className="inline-flex h-[30px] items-center gap-[5px] rounded-[6px] bg-primary px-[12px] text-[10px] font-medium text-white hover:bg-blue-700">Continue <ArrowRight size={12} /></button>
+                  <button type="button" onClick={launchStep ? () => setActiveStep(4) : inventoryStep ? () => setActiveStep(3) : storeStep ? () => setActiveStep(2) : taxStep ? () => setActiveStep(0) : onAdminSetup} className="inline-flex h-[30px] items-center gap-[3px] rounded-[6px] border border-line bg-white px-[10px] text-[10px] font-medium text-ink hover:bg-slate-50"><ChevronLeft size={12} />Back</button>
+                  <button type="button" onClick={inventoryStep ? () => setActiveStep(5) : taxStep ? () => setActiveStep(3) : storeStep ? () => setActiveStep(4) : undefined} className="inline-flex h-[30px] items-center gap-[5px] rounded-[6px] bg-primary px-[12px] text-[10px] font-medium text-white hover:bg-blue-700">{launchStep ? "Create organization" : "Continue"} <ArrowRight size={12} /></button>
                 </div>
               </div>
             </form>
@@ -776,6 +964,16 @@ function OrganizationSetupPage({ onBack, onNavigate }) {
     ["Enabled modules", String(selectedModules.length)],
     ["Subscription", `${subscriptionPlan} - ${billingCycle}`],
   ];
+  const ownerName = [ownerForm.firstName, ownerForm.lastName].filter(Boolean).join(" ");
+  const businessAddress = [form.address, form.city, form.state, form.pinCode, form.country].filter(Boolean).join(", ");
+  const ownerBusinessProfile = [
+    ["Organization", form.tradingName],
+    ["Legal name", form.legalName],
+    ["Business email", form.email],
+    ["GSTIN", form.gstin],
+    ["Address", businessAddress],
+    ["Primary owner", [ownerName, ownerForm.email].filter(Boolean).join(" · ")],
+  ];
 
   if (ownerFirstLogin) {
     return (
@@ -784,6 +982,7 @@ function OrganizationSetupPage({ onBack, onNavigate }) {
         onNavigate={onNavigate}
         onAdminSetup={() => setOwnerFirstLogin(false)}
         onReset={resetForm}
+        profile={ownerBusinessProfile}
       />
     );
   }

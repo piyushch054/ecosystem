@@ -50,6 +50,8 @@ const navigation = [
       { label: "Organization", icon: Building2, badge: "100" },
       { label: "Onboarding", icon: UserPlus },
       { label: "Subscriptions & Billing", icon: CreditCard },
+      { label: "Invoice", icon: FileText },
+      { label: "TopUp", icon: Banknote },
     ],
   },
   {
