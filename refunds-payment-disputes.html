@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refunds & Payment Disputes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-logo {
+            font-weight: 700;
+            font-size: 16px;
+            color: #0969da;
+        }
+
+        .navbar-breadcrumb {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .navbar-search {
+            flex: 1;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #e5e5e5;
+        }
+
+        .navbar-search input {
+            border: none;
+            background: transparent;
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .navbar-search input::placeholder {
+            color: #999;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-left: auto;
+        }
+
+        .navbar-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0969da;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 220px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid #e5e5e5;
+            padding: 20px;
+            overflow-y: auto;
+            margin-top: 60px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .sidebar-item.active {
+            background-color: #e3f2fd;
+            color: #0969da;
+            font-weight: 600;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            background-color: #ff4444;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 60px;
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .page-tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #e5e5e5;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            padding: 12px 0;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        .tab:hover {
+            color: #0969da;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: #0969da;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #0860ca;
+        }
+
+        .content {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .content-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .content-subtitle {
+            font-size: 13px;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .amount {
+            font-weight: 600;
+            color: #0969da;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-open {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-resolved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-disputed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #d0d0d0;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #0969da;
+            transition: all 0.2s;
+        }
+
+        .btn-small:hover {
+            background-color: #f5f5f5;
+            border-color: #0969da;
+        }
+
+        .btn-small.secondary {
+            color: #666;
+        }
+
+        .btn-small.secondary:hover {
+            color: #333;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .main-content {
+                margin-left: 180px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 999;
+                width: 220px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .page-header {
+                flex-direction: column;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-logo">🎛️ JELLICORP</div>
+        <div class="navbar-breadcrumb">
+            <span>🏢 Enterprise Control Centre</span>
+        </div>
+        <div class="navbar-breadcrumb">Administration & Billing</div>
+        <div class="navbar-search">
+            <span>🔍</span>
+            <input type="text" placeholder="Search Clients, API, Request ID, or cost...">
+        </div>
+        <div class="navbar-right">
+            <span>🔔</span>
+            <div class="navbar-icon">SA</div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Core Operations</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item">🏢 Organization</div>
+            <div class="sidebar-item">🚀 Onboarding</div>
+            <div class="sidebar-item active">💳 Subscriptions & Billing</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">API & Platform</div>
+            <div class="sidebar-item">📈 API Usage & Cost</div>
+            <div class="sidebar-item">⚙️ API Management</div>
+            <div class="sidebar-item">📊 Rate Limits & Policies</div>
+            <div class="sidebar-item">🔧 Modules & Features</div>
+            <div class="sidebar-item">🔗 Integrations</div>
+            <div class="sidebar-item">🌐 White-Label & Domains</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Governance</div>
+            <div class="sidebar-item">📊 Usage Analytics</div>
+            <div class="sidebar-item">📋 Cost & Budget Rules</div>
+            <div class="sidebar-item">⚠️ Alerts & Incidents <span class="sidebar-badge">12</span></div>
+            <div class="sidebar-item">📄 Reports & Exports</div>
+            <div class="sidebar-item">🏥 System Health</div>
+            <div class="sidebar-item">👨‍💼 Administration</div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Subscriptions & Billing Operations</h1>
+                <p class="page-subtitle">Manage subscriptions, billing, payments, receivables, refunds, issues & cost guardrails</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary">+ New Sale</button>
+                <button class="btn-primary">+ Create Invoice</button>
+                <button class="btn-primary">+ Add Subscription</button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="page-tabs">
+            <div class="tab">Overview</div>
+            <div class="tab">Organizations</div>
+            <div class="tab">Plans & Pricing</div>
+            <div class="tab">Subscriptions</div>
+            <div class="tab">Billing & Invoices</div>
+            <div class="tab active">Payments & Collections</div>
+            <div class="tab">Usage & Costs</div>
+            <div class="tab">Finance</div>
+            <div class="tab">Revenue Analytics</div>
+        </div>
+
+        <!-- Sub Tabs -->
+        <div class="page-tabs" style="border-bottom: none; margin-bottom: 20px;">
+            <div class="tab">Payments & Refunds</div>
+            <div class="tab">Wallet & Prepaid Credits</div>
+            <div class="tab active">Refund & Disputes</div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div class="content-header">
+                <div>
+                    <div class="content-title">Refunds & Payment Disputes</div>
+                    <div class="content-subtitle">Track user/UFP disputes and resolve contended settlement items</div>
+                </div>
+                <button class="btn-primary" onclick="openDisputeModal()">+ Open Dispute</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dispute ID</th>
+                        <th>Payment</th>
+                        <th>Organization</th>
+                        <th>Amount</th>
+                        <th>Reason</th>
+                        <th>Opened Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>USP-481</td>
+                        <td>PAY-08289</td>
+                        <td>Kalyan Jewels Pvt Ltd</td>
+                        <td class="amount">₹10,000.00</td>
+                        <td>Dispute raised/ debit claimed by customer</td>
+                        <td>03 Dec 2026</td>
+                        <td><span class="status-badge status-open">Open</span></td>
+                        <td class="action-buttons">
+                            <button class="btn-small">Mark Won</button>
+                            <button class="btn-small secondary">Resolve</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>USP-480</td>
+                        <td>PAY-08287</td>
+                        <td>Shree Darshan Jewellery</td>
+                        <td class="amount">₹5,500.00</td>
+                        <td>Chargeback dispute from customer</td>
+                        <td>01 Dec 2026</td>
+                        <td><span class="status-badge status-resolved">Resolved</span></td>
+                        <td class="action-buttons">
+                            <button class="btn-small">View</button>
+                            <button class="btn-small secondary">Details</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>USP-479</td>
+                        <td>PAY-08285</td>
+                        <td>Pragati Jewellers</td>
+                        <td class="amount">₹2,250.00</td>
+                        <td>Duplicate charge complaint</td>
+                        <td>28 Nov 2026</td>
+                        <td><span class="status-badge status-open">Open</span></td>
+                        <td class="action-buttons">
+                            <button class="btn-small">Mark Won</button>
+                            <button class="btn-small secondary">Resolve</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>USP-478</td>
+                        <td>PAY-08283</td>
+                        <td>Kumar Diamonds</td>
+                        <td class="amount">₹7,800.00</td>
+                        <td>Service not provided - refund requested</td>
+                        <td>25 Nov 2026</td>
+                        <td><span class="status-badge status-disputed">Disputed</span></td>
+                        <td class="action-buttons">
+                            <button class="btn-small">Mark Won</button>
+                            <button class="btn-small secondary">Resolve</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal for opening disputes -->
+    <div id="disputeModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; flex-direction: column; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 8px; padding: 30px; max-width: 500px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.15);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #e5e5e5; padding-bottom: 20px;">
+                <h2 style="font-size: 18px; font-weight: 600; color: #1a1a1a; margin: 0;">Open New Dispute</h2>
+                <button onclick="closeDisputeModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">×</button>
+            </div>
+            <form onsubmit="submitDispute(event)">
+                <div style="margin-bottom: 18px;">
+                    <label style="display: block; font-size: 14px; font-weight: 500; color: #333; margin-bottom: 6px;">Payment ID</label>
+                    <input type="text" placeholder="Enter Payment ID" required style="width: 100%; padding: 10px 12px; border: 1px solid #d0d0d0; border-radius: 6px; font-size: 14px;">
+                </div>
+                <div style="margin-bottom: 18px;">
+                    <label style="display: block; font-size: 14px; font-weight: 500; color: #333; margin-bottom: 6px;">Organization</label>
+                    <select required style="width: 100%; padding: 10px 12px; border: 1px solid #d0d0d0; border-radius: 6px; font-size: 14px;">
+                        <option>Select organization</option>
+                        <option>Kalyan Jewels Pvt Ltd</option>
+                        <option>Shree Darshan Jewellery</option>
+                        <option>Kumar Diamonds</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 18px;">
+                    <label style="display: block; font-size: 14px; font-weight: 500; color: #333; margin-bottom: 6px;">Reason</label>
+                    <textarea placeholder="Enter dispute reason" required style="width: 100%; padding: 10px 12px; border: 1px solid #d0d0d0; border-radius: 6px; font-size: 14px; min-height: 80px; resize: vertical; font-family: inherit;"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #e5e5e5; padding-top: 20px;">
+                    <button type="button" onclick="closeDisputeModal()" style="padding: 10px 20px; border: 1px solid #d0d0d0; background: white; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; color: #333;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; background-color: #0969da; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">Open Dispute</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openDisputeModal() {
+            document.getElementById('disputeModal').style.display = 'flex';
+        }
+
+        function closeDisputeModal() {
+            document.getElementById('disputeModal').style.display = 'none';
+        }
+
+        function submitDispute(event) {
+            event.preventDefault();
+            alert('Dispute opened successfully!');
+            closeDisputeModal();
+        }
+
+        // Click outside modal to close
+        document.getElementById('disputeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDisputeModal();
+            }
+        });
+    </script>
+</body>
+</html>

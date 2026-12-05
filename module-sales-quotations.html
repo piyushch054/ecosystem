@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Sales, Quotations & Activations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background-color: #f8f9fb;
+            border-right: 1px solid #e0e6ed;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 15px 20px;
+            border-bottom: 1px solid #e0e6ed;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #0066ff 0%, #0052cc 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s;
+            gap: 8px;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #eef2f8;
+            color: #333;
+        }
+
+        .sidebar-menu a.active {
+            background-color: #e3f2fd;
+            color: #0066ff;
+            border-left: 3px solid #0066ff;
+            padding-left: 12px;
+        }
+
+        .menu-icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .sidebar-section-title {
+            padding: 15px 15px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .menu-badge {
+            margin-left: auto;
+            background-color: #ff4d4f;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background-color: white;
+            border-bottom: 1px solid #e0e6ed;
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: #f5f7fa;
+            border: 1px solid #e0e6ed;
+            border-radius: 6px;
+            padding: 6px 12px;
+            gap: 8px;
+            flex: 0.3;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            flex: 1;
+            color: #333;
+        }
+
+        .search-bar input::placeholder {
+            color: #999;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid #e0e6ed;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background-color: #f5f7fa;
+        }
+
+        .admin-label {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background-color: #f5f7fa;
+        }
+
+        .content-header {
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .content-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: #0066ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0052cc;
+            box-shadow: 0 2px 8px rgba(0, 102, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #0066ff;
+            border: 1px solid #0066ff;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f0f7ff;
+        }
+
+        .btn::before {
+            content: '+';
+            font-weight: 700;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background-color: white;
+            border-bottom: 1px solid #e0e6ed;
+            padding: 0 25px;
+            margin: 0 -25px 25px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            list-style: none;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            margin-bottom: -1px;
+        }
+
+        .tab:hover {
+            color: #333;
+        }
+
+        .tab.active {
+            color: #0066ff;
+            border-bottom-color: #0066ff;
+        }
+
+        /* Section Header */
+        .section-header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 20px;
+            height: 20px;
+            background-color: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0066ff;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .section-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .section-tab {
+            padding: 10px 15px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            margin-bottom: -1px;
+        }
+
+        .section-tab:hover {
+            color: #333;
+        }
+
+        .section-tab.active {
+            color: #0066ff;
+            border-bottom-color: #0066ff;
+        }
+
+        .section-tab.badge {
+            background-color: #0066ff;
+            color: white;
+            border-radius: 12px;
+            padding: 6px 12px;
+            margin: 5px 0;
+        }
+
+        .section-tab.badge.active {
+            border-bottom: none;
+        }
+
+        /* Contract Status Badges */
+        .status-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-expired {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Table */
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e0e6ed;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f8f9fb;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 16px;
+            font-size: 13px;
+            color: #333;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fb;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Contract Type Badges */
+        .contract-id {
+            font-weight: 600;
+            color: #0066ff;
+        }
+
+        .tenant-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .contract-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .contract-term {
+            color: #666;
+            font-size: 12px;
+        }
+
+        /* Quotation Count */
+        .quotation-count {
+            background-color: #e3f2fd;
+            color: #0066ff;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Section Tabs Container */
+        .sub-tabs-container {
+            background-color: white;
+            padding: 0 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .sub-tab {
+            padding: 12px 0;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            margin-bottom: -1px;
+            position: relative;
+        }
+
+        .sub-tab:hover {
+            color: #333;
+        }
+
+        .sub-tab.active {
+            color: #0066ff;
+            border-bottom-color: #0066ff;
+        }
+
+        .sub-tab-badge {
+            margin-left: 6px;
+            background-color: #0066ff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Quotation Info */
+        .quotation-info {
+            padding: 15px 20px;
+            background-color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 30px;
+            border: 1px solid #e0e6ed;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .info-value {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
+            background-color: #e3f2fd;
+            color: #0066ff;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 180px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+
+            .content-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .quotation-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d0d6dd;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c0c6cd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">EC</div>
+                    <span style="font-size: 12px;">JEWELSPHERE</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section-title">CORE OPERATIONS</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span class="menu-icon">📊</span> Dashboard</a></li>
+                <li><a href="#"><span class="menu-icon">🏢</span> Organization <span class="menu-badge">100</span></a></li>
+                <li><a href="#"><span class="menu-icon">🚀</span> Onboarding</a></li>
+                <li><a href="#" class="active"><span class="menu-icon">💳</span> Subscriptions & Billing</a></li>
+            </ul>
+
+            <div class="sidebar-section-title">API & PLATFORM</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span class="menu-icon">📈</span> API Usage & Cost</a></li>
+                <li><a href="#"><span class="menu-icon">⚙️</span> API Management</a></li>
+                <li><a href="#"><span class="menu-icon">📊</span> Rate Limits & Policies</a></li>
+                <li><a href="#"><span class="menu-icon">🔌</span> Modules & Features</a></li>
+                <li><a href="#"><span class="menu-icon">🔗</span> Integrations</a></li>
+                <li><a href="#"><span class="menu-icon">🏷️</span> White-Label & Domains</a></li>
+            </ul>
+
+            <div class="sidebar-section-title">GOVERNANCE</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span class="menu-icon">📊</span> Usage Analytics</a></li>
+                <li><a href="#"><span class="menu-icon">💰</span> Cost & Budget Rules</a></li>
+                <li><a href="#"><span class="menu-icon">⚠️</span> Alerts & Incidents <span class="menu-badge">12</span></a></li>
+                <li><a href="#"><span class="menu-icon">📤</span> Reports & Exports</a></li>
+                <li><a href="#"><span class="menu-icon">❤️</span> System Health</a></li>
+                <li><a href="#"><span class="menu-icon">🔧</span> Administration</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="breadcrumb">
+                        <span style="color: #333; font-weight: 500;">Enterprise Control Centre</span>
+                        <span> / Subscriptions & Billing</span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-bar">
+                        <span>🔍</span>
+                        <input type="text" placeholder="Search Clients, API, request ID, or cost...">
+                    </div>
+                    <button class="icon-btn">🔔</button>
+                    <button class="icon-btn">⚙️</button>
+                    <div class="admin-label">Super Admin</div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Page Header -->
+                <div class="content-header">
+                    <div class="page-title">Subscriptions & Billing Operations</div>
+                    <div class="page-subtitle">Multi-client SaaS plans, CS-SKU ESM marketplace, GST invoicing, receivables ledger & cost guardrails.</div>
+                    <div class="content-actions">
+                        <button class="btn btn-secondary">New Sale</button>
+                        <button class="btn btn-secondary">Create Invoice</button>
+                        <button class="btn btn-primary">Add Subscription</button>
+                    </div>
+                </div>
+
+                <!-- Main Tabs -->
+                <div class="tabs-container">
+                    <ul class="tabs">
+                        <li><button class="tab">Overview</button></li>
+                        <li><button class="tab">Organizations</button></li>
+                        <li><button class="tab active">Plans & Pricing</button></li>
+                        <li><button class="tab">Subscriptions</button></li>
+                        <li><button class="tab">Billing & Invoices</button></li>
+                        <li><button class="tab">Payments & Collections</button></li>
+                        <li><button class="tab">Usage & Costs</button></li>
+                        <li><button class="tab">Finance</button></li>
+                        <li><button class="tab">Revenue Analytics</button></li>
+                    </ul>
+                </div>
+
+                <!-- Section Header -->
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">📦</div>
+                        <div>
+                            <div class="section-title">Module Sales, Quotations & Activations</div>
+                            <div class="section-subtitle">Configure standalone add-on's on sales, custom subscriptions, and scheduled plan migrations</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary">New Sale / Quote</button>
+                </div>
+
+                <!-- Section Tabs -->
+                <div class="sub-tabs-container">
+                    <div class="section-tabs">
+                        <button class="section-tab">Module Marketplace</button>
+                        <button class="section-tab">Plans & Add-ons</button>
+                        <button class="section-tab active">Module Sales</button>
+                        <button class="section-tab">Coupons & promotions</button>
+                    </div>
+                </div>
+
+                <!-- Quotation Info Tabs -->
+                <div class="sub-tabs-container">
+                    <div class="sub-tabs">
+                        <button class="sub-tab">Quotations <span class="sub-tab-badge">(5)</span></button>
+                        <button class="sub-tab">Scheduled changes <span class="sub-tab-badge">(1)</span></button>
+                        <button class="sub-tab active">Active contracts <span class="sub-tab-badge">(6)</span></button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tenant</th>
+                                    <th>Contract Value</th>
+                                    <th>Term</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="contract-id">CTR-719366-18</span></td>
+                                    <td><span class="tenant-name">Shri Darshan Jewellers</span></td>
+                                    <td><span class="contract-value">₹2,09,988.00</span></td>
+                                    <td><span class="contract-term">04 Dec 2026 → 04 Dec 2027</span></td>
+                                    <td><span class="status-badge status-pending">Pending Signature</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="contract-id">CTR-491329-29</span></td>
+                                    <td><span class="tenant-name">Shri Darshan Jewellers</span></td>
+                                    <td><span class="contract-value">₹2,09,988.00</span></td>
+                                    <td><span class="contract-term">04 Dec 2026 → 04 Dec 2027</span></td>
+                                    <td><span class="status-badge status-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="contract-id">CTR-486363-98</span></td>
+                                    <td><span class="tenant-name">Shri Darshan Jewellers</span></td>
+                                    <td><span class="contract-value">₹2,09,988.00</span></td>
+                                    <td><span class="contract-term">04 Dec 2026 → 04 Dec 2027</span></td>
+                                    <td><span class="status-badge status-expired">Expend</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="contract-id">CTR-801</span></td>
+                                    <td><span class="tenant-name">Shree Ganesh Jewellers</span></td>
+                                    <td><span class="contract-value">₹2,09,988.00</span></td>
+                                    <td><span class="contract-term">01 Jan 2026 → 31 Dec 2026</span></td>
+                                    <td><span class="status-badge status-expired">Expend</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="contract-id">CTR-882</span></td>
+                                    <td><span class="tenant-name">Kalyan Jewels Pvt Ltd</span></td>
+                                    <td><span class="contract-value">₹2,84,989.00</span></td>
+                                    <td><span class="contract-term">12 Nov 2025 → 11 Nov 2026</span></td>
+                                    <td><span class="status-badge status-expired">Expend</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="contract-id">CTR-883</span></td>
+                                    <td><span class="tenant-name">Surya Bullion & Jewellers</span></td>
+                                    <td><span class="contract-value">₹3,20,000.00</span></td>
+                                    <td><span class="contract-term">04 Dec 2026 → 04 Dec 2027</span></td>
+                                    <td><span class="status-badge status-expired">Expend</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Module Sale / Quotation Configurator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 920px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 28px 28px 20px 28px;
+            border-bottom: 1px solid #e8ecf1;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-header-content h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 6px;
+        }
+
+        .modal-header-content p {
+            font-size: 13px;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #bbb;
+            cursor: pointer;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: -8px;
+            margin-right: -8px;
+        }
+
+        .modal-close:hover {
+            color: #666;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .modal-body {
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 11px 13px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #333;
+            background: #fafbfc;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #999;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0969da;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23333' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 76px;
+            font-size: 13px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 9px 12px 9px 32px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #fafbfc;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5' stroke='%23999' stroke-width='1.5'/%3E%3Cpath stroke='%23999' stroke-width='1.5' stroke-linecap='round' d='M10 10l4 4'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 8px center;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0969da;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .modules-section h3 {
+            font-size: 11px;
+            font-weight: 700;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 12px;
+        }
+
+        .modules-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .module-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 13px;
+            background: #f0f6ff;
+            border: 1px solid #0969da;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #0969da;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .module-chip:hover {
+            background: #0969da;
+            color: white;
+        }
+
+        .module-chip .remove {
+            margin-left: 6px;
+            cursor: pointer;
+        }
+
+        .pricing-summary {
+            background: #f9fafb;
+            border: 1px solid #e8ecf1;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 8px;
+        }
+
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 13px;
+        }
+
+        .pricing-row label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .pricing-row value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .pricing-row.total label {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .pricing-row.total value {
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .pricing-row.highlight value {
+            color: #0969da;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .pricing-row.total {
+            border-top: 1px solid #d0d7de;
+            padding-top: 12px;
+            margin-top: 8px;
+        }
+
+        .modal-footer {
+            padding: 20px 28px 28px 28px;
+            border-top: 1px solid #e8ecf1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+            border-color: #0969da;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+            border-color: #0860ca;
+            box-shadow: 0 2px 8px rgba(9, 96, 218, 0.3);
+        }
+
+        .right-column-header {
+            font-size: 11px;
+            font-weight: 700;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .modal-body {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .modal-footer {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay">
+        <div class="modal">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <h2>New Module Sale / Quotation Configurator</h2>
+                    <p>Sell standalone modules, custom subscriptions, or published ERP bundles</p>
+                </div>
+                <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Left Column: Configuration -->
+                <div class="form-section">
+                    <!-- Sale Mode -->
+                    <div class="form-group">
+                        <label>Sale Mode</label>
+                        <select>
+                            <option>Custom Subscription (Multi Module)</option>
+                            <option>Standard Subscription</option>
+                            <option>One-Time Purchase</option>
+                        </select>
+                    </div>
+
+                    <!-- Billing Cycle -->
+                    <div class="form-group">
+                        <label>Billing Cycle</label>
+                        <select>
+                            <option>Monthly</option>
+                            <option>Quarterly</option>
+                            <option>Annual</option>
+                        </select>
+                    </div>
+
+                    <!-- Quote Valid Until -->
+                    <div class="form-group">
+                        <label>Quote Valid Until</label>
+                        <input type="date" value="2026-03-11">
+                    </div>
+
+                    <!-- Select Modules -->
+                    <div class="form-group">
+                        <div class="modules-section">
+                            <h3>Select Modules (10)</h3>
+                            <div class="search-box">
+                                <input type="text" placeholder="Search SKU or module...">
+                            </div>
+                            <div class="modules-grid">
+                                <div class="module-chip">Organization & Branch Management · ₹409.00</div>
+                                <div class="module-chip">Employee Directory & HR · ₹780.00</div>
+                                <div class="module-chip">Roles & Permissions · ₹650.00</div>
+                                <div class="module-chip">Approvals & Workflow · ₹1,499.00</div>
+                                <div class="module-chip">Document Management · ₹1,999.00</div>
+                                <div class="module-chip">Audit & Compliance · ₹2,499.00</div>
+                                <div class="module-chip">Jewellery Inventory · ₹2,899.00</div>
+                                <div class="module-chip">Product & SKU Master · ₹489.00</div>
+                                <div class="module-chip">Metal & Purity Master · ₹799.00</div>
+                                <div class="module-chip">Barcode & RFID · ₹999.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Summary -->
+                    <div class="pricing-summary">
+                        <div class="pricing-row">
+                            <label>Monthly List</label>
+                            <value>₹15,090.00</value>
+                        </div>
+                        <div class="pricing-row highlight">
+                            <label>Net Monthly (5% off)</label>
+                            <value>₹14,335.50</value>
+                        </div>
+                        <div class="pricing-row">
+                            <label>One-Time Setup</label>
+                            <value>₹4,500.00</value>
+                        </div>
+                        <div class="pricing-row total">
+                            <label>First Bill (Monthly)</label>
+                            <value>₹18,835.50</value>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Client Information -->
+                <div class="form-section">
+                    <div class="right-column-header">Client / Subscription</div>
+                    
+                    <!-- Client Selection -->
+                    <div class="form-group">
+                        <label>Client / Subscription</label>
+                        <select>
+                            <option>Shree Darshan Jewellers (SUB - CQ43)</option>
+                            <option>Shri Darshan Jewellers (SUB - CQ44)</option>
+                            <option>Shree Ganesh Jewellers (SUB - CQ45)</option>
+                            <option>Kalyan Jewels Pvt Ltd (SUB - CQ46)</option>
+                        </select>
+                    </div>
+
+                    <!-- Commercial Discount -->
+                    <div class="form-group">
+                        <label>Commercial Discount (%)</label>
+                        <input type="number" value="5" min="0" max="100">
+                    </div>
+
+                    <!-- Proposal Notes -->
+                    <div class="form-group">
+                        <label>Proposal Notes</label>
+                        <textarea placeholder="Add any additional notes or configuration details...">Configured commercial module proposal</textarea>
+                    </div>
+
+                    <!-- Spacer for alignment -->
+                    <div style="flex: 1;"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button class="btn btn-primary">🔵 Activate & Create Invoice</button>
+                <button class="btn">Save & Send Quote</button>
+                <button class="btn">Save Draft Quote</button>
+                <button class="btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

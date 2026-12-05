@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing & Invoices</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f9fafb;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e8ecf1;
+            padding: 20px 0;
+            height: 100vh;
+            overflow-y: auto;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 20px;
+            font-weight: 700;
+            color: #0969da;
+            font-size: 14px;
+            border-bottom: 1px solid #e8ecf1;
+        }
+
+        .sidebar-section {
+            padding: 16px 0;
+        }
+
+        .sidebar-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            padding: 0 20px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            gap: 8px;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f6f8fa;
+            color: #333;
+        }
+
+        .sidebar-menu a.active {
+            background: #e7f0ff;
+            color: #0969da;
+            font-weight: 600;
+            border-left: 3px solid #0969da;
+            padding-left: 17px;
+        }
+
+        .sidebar-menu .badge {
+            margin-left: auto;
+            background: #fce5cd;
+            color: #c5370d;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+            border-color: #0969da;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+            border-color: #0860ca;
+        }
+
+        /* ===== PAGE CONTENT ===== */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        /* ===== TABS ===== */
+        .tabs-container {
+            background: white;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 0 32px;
+            display: flex;
+            gap: 24px;
+            margin: 0 -32px 0 -32px;
+            padding: 0 32px;
+        }
+
+        .tab {
+            padding: 16px 0;
+            border-bottom: 3px solid transparent;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: #333;
+        }
+
+        .tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        /* ===== SUB-TABS ===== */
+        .sub-tabs-container {
+            display: flex;
+            gap: 32px;
+            margin: 24px 0 32px 0;
+            border-bottom: 1px solid #e8ecf1;
+            padding-bottom: 16px;
+        }
+
+        .sub-tab {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding-bottom: 8px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .sub-tab:hover {
+            color: #333;
+        }
+
+        .sub-tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        /* ===== SEARCH & FILTER ===== */
+        .search-filter-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 96, 218, 0.1);
+        }
+
+        .filter-select {
+            padding: 10px 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+            cursor: pointer;
+            min-width: 100px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #0969da;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: white;
+            border: 1px solid #e8ecf1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9fafb;
+            border-bottom: 1px solid #e8ecf1;
+        }
+
+        th {
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e8ecf1;
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-sent {
+            background: #d7ecff;
+            color: #0969da;
+        }
+
+        .status-overdue {
+            background: #ffdfd3;
+            color: #d1500f;
+        }
+
+        .status-paid {
+            background: #d4f4dd;
+            color: #0a7a2b;
+        }
+
+        .status-partially-paid {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            background: white;
+            color: #333;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        .action-btn-primary {
+            background: #0969da;
+            color: white;
+            border-color: #0969da;
+        }
+
+        .action-btn-primary:hover {
+            background: #0860ca;
+            border-color: #0860ca;
+        }
+
+        /* ===== PAGINATION ===== */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 14px;
+            border-top: 1px solid #e8ecf1;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 4px;
+            background: white;
+            color: #333;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pagination-btn:hover {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        @media (max-width: 1024px) {
+            .search-filter-container {
+                flex-wrap: wrap;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+
+            .main-content {
+                margin-left: 60px;
+            }
+
+            .sidebar-section-title,
+            .sidebar-menu a span {
+                display: none;
+            }
+
+            table {
+                font-size: 11px;
+            }
+
+            td, th {
+                padding: 8px 10px;
+            }
+
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">JewelSuite</div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Core Operations</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span>📊</span> Dashboard</a></li>
+                <li><a href="#"><span>🏢</span> Organizations</a></li>
+                <li><a href="#"><span>📋</span> Onboarding</a></li>
+                <li><a href="#" class="active"><span>📱</span> Subscriptions & Billing</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">API & Platform</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span>🔌</span> API Usage & Cost</a></li>
+                <li><a href="#"><span>⚙️</span> API Management</a></li>
+                <li><a href="#"><span>📏</span> Rate Limits & Policies</a></li>
+                <li><a href="#"><span>📦</span> Modules & Features</a></li>
+                <li><a href="#"><span>🔗</span> Integrations</a></li>
+                <li><a href="#"><span>🏷️</span> White-Label & Domains</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Governance</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span>📈</span> Usage Analytics</a></li>
+                <li><a href="#"><span>💰</span> Cost & Budget Rules</a></li>
+                <li><a href="#"><span>⚠️</span> Alerts & Incidents<span class="badge">12</span></a></li>
+                <li><a href="#"><span>📄</span> Reports & Exports</a></li>
+                <li><a href="#"><span>❤️</span> System Health</a></li>
+                <li><a href="#"><span>🔐</span> Administration</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1 class="header-title">Subscriptions & Billing Operations</h1>
+                <p class="header-subtitle">Multi-client SaaS plans, 50-500 user instances, SMS templating, receivables ledger & cost guardrails.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn">+ New Sale</button>
+                <button class="btn">+ Create Invoice</button>
+                <button class="btn btn-primary">+ Add Subscription</button>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            <!-- Main Tabs -->
+            <div class="tabs-container">
+                <div class="tab">Overview</div>
+                <div class="tab">Organizations</div>
+                <div class="tab">Plans & Pricing</div>
+                <div class="tab">Subscriptions</div>
+                <div class="tab active">Billing & Invoices</div>
+                <div class="tab">Payments & Collections</div>
+                <div class="tab">Usage & Costs</div>
+                <div class="tab">Finance</div>
+                <div class="tab">Revenue Analytics</div>
+            </div>
+
+            <!-- Sub Tabs -->
+            <div class="sub-tabs-container">
+                <div class="sub-tab active">Invoices & Credit memos</div>
+                <div class="sub-tab">Billing Insights</div>
+                <div class="sub-tab">Credit & Debit adjustments</div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="search-filter-container">
+                <div class="search-box">
+                    <input type="text" placeholder="Search invoices...">
+                </div>
+                <select class="filter-select">
+                    <option>All</option>
+                    <option>Sent</option>
+                    <option>Overdue</option>
+                    <option>Paid</option>
+                </select>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Organization</th>
+                            <th>Date</th>
+                            <th>Due Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Amt Paid</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>25/INV/2024-27/2810</td>
+                            <td>Tanishq Jewellery</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹24,499.82</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2817</td>
+                            <td>Tanishq Jewellery</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹9,699.82</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2816</td>
+                            <td>Tanishq Jewellery</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹25,499.82</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2815</td>
+                            <td>Tanishq Jewellery</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹7,353.69</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2814</td>
+                            <td>Tanishq Jewellery</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹9,699.82</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2813</td>
+                            <td>Shri Darshan Jewellers</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹6,999.00</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2812</td>
+                            <td>Shri Darshan Jewellers</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹1,363.68</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2811</td>
+                            <td>Shri Darshan Jewellers</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹5,379.32</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2818</td>
+                            <td>Shri Darshan Jewellers</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹2,299.76</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2809</td>
+                            <td>Shri Darshan Jewellers</td>
+                            <td>04 Dec 2026</td>
+                            <td>11 Dec 2026</td>
+                            <td>₹22,123.69</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2896</td>
+                            <td>Shri Darshan Jewellers</td>
+                            <td>02 Dec 2026</td>
+                            <td>09 Dec 2026</td>
+                            <td>₹32,547.74</td>
+                            <td><span class="status-badge status-sent">Sent</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2887</td>
+                            <td>Joyalakkas</td>
+                            <td>10 Nov 2026</td>
+                            <td>02 Dec 2026</td>
+                            <td>₹17,788.82</td>
+                            <td><span class="status-badge status-overdue">Overdue</span></td>
+                            <td>₹0.00</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>25/INV/2024-27/2888</td>
+                            <td>Kalyan Jewels</td>
+                            <td>01 Dec 2026</td>
+                            <td>08 Dec 2026</td>
+                            <td>₹9,382,286.51</td>
+                            <td><span class="status-badge status-partially-paid">Partially Paid</span></td>
+                            <td>₹7,328,288.53</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn">View</button>
+                                    <button class="action-btn action-btn-primary">Pay</button>
+                                    <button class="action-btn">Void</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div>Showing 1 of 143 invoices</div>
+                    <div class="pagination-buttons">
+                        <button class="pagination-btn" disabled>Prev</button>
+                        <button class="pagination-btn">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

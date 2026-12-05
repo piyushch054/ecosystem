@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Viewer - JSIN/IV/2026-27/2609</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: rgba(0, 0, 0, 0.35);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 28px;
+            border-bottom: 1px solid #e8ecf1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #bbb;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ===== COMPANY HEADER ===== */
+        .company-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8ecf1;
+        }
+
+        .company-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .company-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .company-detail {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .invoice-badge {
+            text-align: right;
+        }
+
+        .invoice-badge-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #0969da;
+        }
+
+        .invoice-badge-number {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-top: 2px;
+        }
+
+        .invoice-badge-date {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* ===== BILL TO & SUBSCRIPTION ===== */
+        .bill-and-sub-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .bill-section,
+        .subscription-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bill-to-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .bill-to-address {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .bill-to-gstin {
+            font-size: 10px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .sub-detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 6px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .sub-detail-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ===== LINE ITEMS TABLE ===== */
+        .items-table-wrapper {
+            border: 1px solid #e8ecf1;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead {
+            background: #f9fafb;
+            border-bottom: 1px solid #e8ecf1;
+        }
+
+        th {
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e8ecf1;
+            color: #333;
+        }
+
+        td:last-child {
+            text-align: right;
+        }
+
+        .item-number {
+            font-weight: 600;
+            width: 30px;
+        }
+
+        .item-description {
+            flex: 1;
+        }
+
+        .item-qty,
+        .item-rate,
+        .item-amount {
+            text-align: right;
+            width: 100px;
+        }
+
+        /* ===== SUMMARY ===== */
+        .summary-section {
+            display: flex;
+            justify-content: flex-end;
+            gap: 32px;
+        }
+
+        .summary-labels {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: right;
+            font-size: 12px;
+        }
+
+        .summary-values {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: right;
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            min-width: 120px;
+        }
+
+        .summary-row-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-row-value {
+            color: #333;
+        }
+
+        .total-row-label {
+            color: #333;
+            font-weight: 700;
+        }
+
+        .total-row-value {
+            color: #333;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .discount-value,
+        .payment-value {
+            color: #0a7a2b;
+        }
+
+        .balance-due-label {
+            color: #d1500f;
+            font-weight: 700;
+        }
+
+        .balance-due-value {
+            color: #d1500f;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        /* ===== TERMS ===== */
+        .terms-section {
+            padding-top: 16px;
+            border-top: 1px solid #e8ecf1;
+            font-size: 11px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .terms-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ===== MODAL FOOTER ===== */
+        .modal-footer {
+            padding: 20px 28px 28px 28px;
+            border-top: 1px solid #e8ecf1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer-left {
+            display: flex;
+            gap: 12px;
+        }
+
+        .footer-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            color: #333;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+            border-color: #0969da;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+            border-color: #0860ca;
+            box-shadow: 0 2px 8px rgba(9, 96, 218, 0.3);
+        }
+
+        .btn-icon::before {
+            content: '↓';
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .bill-and-sub-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .footer-left,
+            .footer-right {
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay">
+        <div class="modal">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h2 class="modal-title">Invoice Viewer · JSIN/IV/2026-27/2609</h2>
+                <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Company Header -->
+                <div class="company-header">
+                    <div class="company-info">
+                        <h3 class="company-name">JewelSuite Technologies Pvt. Ltd.</h3>
+                        <div class="company-detail">Bangalore, India</div>
+                        <div class="company-detail">GSTIN: 08AAACR0124S4126</div>
+                    </div>
+                    <div class="invoice-badge">
+                        <div class="invoice-badge-label">TAX INVOICE</div>
+                        <div class="invoice-badge-number">JSIN/IV/2026-27/2609</div>
+                        <div class="invoice-badge-date">Date: 04 Dec 2026 | Due: 11 Dec 2026 | Invoice Sent</div>
+                    </div>
+                </div>
+
+                <!-- Bill To & Subscription Details -->
+                <div class="bill-and-sub-row">
+                    <div class="bill-section">
+                        <div class="section-label">Bill To</div>
+                        <div class="bill-to-name">Shri Darshan Jewellers</div>
+                        <div class="bill-to-address">
+                            C-45, Johari Bazaar, Jaipur, Rajasthan
+                        </div>
+                        <div class="bill-to-gstin">GSTIN: 08AAACR0124S4126</div>
+                    </div>
+                    <div class="subscription-section">
+                        <div class="section-label">Subscription Details</div>
+                        <div class="sub-detail-row">
+                            <span class="sub-detail-label">Sub ID:</span>
+                            <span>SUB-5043</span>
+                        </div>
+                        <div class="sub-detail-row">
+                            <span class="sub-detail-label">Period:</span>
+                            <span>As listed</span>
+                        </div>
+                        <div class="sub-detail-row">
+                            <span class="sub-detail-label">Place of supply:</span>
+                            <span>Rajasthan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Line Items Table -->
+                <div class="items-table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30px;">#</th>
+                                <th style="flex: 1;">Description</th>
+                                <th style="text-align: center; width: 50px;">Qty</th>
+                                <th style="text-align: right; width: 100px;">Rate</th>
+                                <th style="text-align: right; width: 100px;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="item-number">1</td>
+                                <td class="item-description">Custom subscription activation (10 items)</td>
+                                <td style="text-align: center;">1</td>
+                                <td class="item-rate">₹18,835.50</td>
+                                <td class="item-amount">₹18,835.50</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="summary-section">
+                    <div class="summary-labels">
+                        <span class="summary-row-label">Subtotal</span>
+                        <span class="summary-row-label">Discount</span>
+                        <span class="summary-row-label">CGST (5%)</span>
+                        <span class="summary-row-label">SGST (5%)</span>
+                        <span class="total-row-label">Invoice Total</span>
+                        <span class="summary-row-label">Payments Received</span>
+                        <span class="balance-due-label">Balance Due</span>
+                    </div>
+                    <div class="summary-values">
+                        <span class="summary-row-value">₹18,835.50</span>
+                        <span class="summary-row-value discount-value">− ₹0.00</span>
+                        <span class="summary-row-value">₹1,695.20</span>
+                        <span class="summary-row-value">₹1,695.19</span>
+                        <span class="total-row-value">₹22,225.89</span>
+                        <span class="summary-row-value payment-value">− ₹0.00</span>
+                        <span class="balance-due-value">₹22,225.89</span>
+                    </div>
+                </div>
+
+                <!-- Terms -->
+                <div class="terms-section">
+                    <span class="terms-label">Terms:</span> Payment due within 7 days. Please quote invoice number when making payment.
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <div class="footer-left">
+                    <button class="btn">📥 Export CSV</button>
+                    <button class="btn">🖨️ Print / Save PDF</button>
+                </div>
+                <div class="footer-right">
+                    <button class="btn btn-primary">💳 Record Payment</button>
+                    <button class="btn" onclick="this.closest('.modal-overlay').remove()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

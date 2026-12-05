@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Prepaid Wallet to Open Invoice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background-color: #0969da;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #0860ca;
+        }
+
+        .content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .table-section {
+            margin-bottom: 40px;
+        }
+
+        .table-section h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        thead {
+            background-color: #f8f9fa;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #d0d0d0;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-small:hover {
+            background-color: #f5f5f5;
+            border-color: #999;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #dcf8ef;
+            color: #0a7e43;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-inactive {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .info-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .info-value.amount {
+            color: #0969da;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            border: 1px solid #d0d0d0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background-color: #f5f5f5;
+            border-color: #999;
+        }
+
+        .btn-submit {
+            padding: 10px 20px;
+            background-color: #0969da;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #0860ca;
+        }
+
+        .btn-submit:active {
+            background-color: #0750b7;
+        }
+
+        @media (max-width: 600px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Subscriptions & Billing Operations</h1>
+            <div class="header-buttons">
+                <button class="btn-primary" onclick="openApplyWalletModal()">+ Apply Prepaid Wallet</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <p class="description">Apply prepaid wallet balance to open invoices. Check available wallet balance and apply credits to reduce outstanding invoice amounts.</p>
+
+            <div class="table-section">
+                <h2>Open Invoices</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Organization</th>
+                            <th>Amount Due (₹)</th>
+                            <th>Wallet Available (₹)</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>INV-00892</td>
+                            <td>Shree Darshan Jewellery</td>
+                            <td>₹2,882.62</td>
+                            <td>₹200</td>
+                            <td>2026-12-05</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td class="action-buttons">
+                                <button class="btn-small">View</button>
+                                <button class="btn-small" onclick="openApplyWalletModal()">Apply</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>INV-00891</td>
+                            <td>Shree Darshan Jewellery</td>
+                            <td>₹5,000.00</td>
+                            <td>₹200</td>
+                            <td>2026-12-03</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td class="action-buttons">
+                                <button class="btn-small">View</button>
+                                <button class="btn-small" onclick="openApplyWalletModal()">Apply</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>INV-00890</td>
+                            <td>Shree Darshan Jewellery</td>
+                            <td>₹1,500.00</td>
+                            <td>₹200</td>
+                            <td>2026-11-30</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td class="action-buttons">
+                                <button class="btn-small">View</button>
+                                <button class="btn-small" onclick="openApplyWalletModal()">Apply</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>INV-00889</td>
+                            <td>Shree Darshan Jewellery</td>
+                            <td>₹3,250.00</td>
+                            <td>₹200</td>
+                            <td>2026-11-28</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td class="action-buttons">
+                                <button class="btn-small">View</button>
+                                <button class="btn-small" onclick="openApplyWalletModal()">Apply</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apply Prepaid Wallet to Open Invoice Modal -->
+    <div class="modal-overlay" id="applyWalletModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Apply Prepaid Wallet to Open Invoice</h2>
+                <button class="modal-close" onclick="closeApplyWalletModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="applyWalletForm">
+                    <div class="form-group">
+                        <label class="form-label">Unpaid Invoice</label>
+                        <select class="form-select" id="invoiceSelect" required onchange="updateInvoiceDetails()">
+                            <option value="">Select an invoice</option>
+                            <option value="inv-00892">INV-00892 - Shree Darshan Jewellery</option>
+                            <option value="inv-00891">INV-00891 - Shree Darshan Jewellery</option>
+                            <option value="inv-00890">INV-00890 - Shree Darshan Jewellery</option>
+                            <option value="inv-00889">INV-00889 - Shree Darshan Jewellery</option>
+                        </select>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-box">
+                            <div class="info-label">Wallet Available</div>
+                            <div class="info-value amount">₹200</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">Invoice Due</div>
+                            <div class="info-value amount">₹2,882.62</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Amount to Apply (₹)</label>
+                        <input type="number" class="form-input" id="amountToApply" placeholder="Enter amount" required min="0" step="0.01" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeApplyWalletModal()">Cancel</button>
+                <button class="btn-submit" onclick="submitApplyWallet()">Apply Wallet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openApplyWalletModal() {
+            const modal = document.getElementById('applyWalletModal');
+            modal.classList.add('active');
+            
+            // Set default values to match Figma design
+            document.getElementById('invoiceSelect').value = 'inv-00892';
+            document.getElementById('amountToApply').value = '0';
+            
+            // Focus on the invoice select field
+            document.getElementById('invoiceSelect').focus();
+        }
+
+        function closeApplyWalletModal() {
+            const modal = document.getElementById('applyWalletModal');
+            modal.classList.remove('active');
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('applyWalletForm').reset();
+            document.getElementById('invoiceSelect').value = '';
+            document.getElementById('amountToApply').value = '';
+        }
+
+        function updateInvoiceDetails() {
+            const selectedInvoice = document.getElementById('invoiceSelect').value;
+            
+            // Mock invoice data
+            const invoiceData = {
+                'inv-00892': { walletAvailable: 200, invoiceDue: 2882.62 },
+                'inv-00891': { walletAvailable: 200, invoiceDue: 5000.00 },
+                'inv-00890': { walletAvailable: 200, invoiceDue: 1500.00 },
+                'inv-00889': { walletAvailable: 200, invoiceDue: 3250.00 }
+            };
+
+            if (invoiceData[selectedInvoice]) {
+                const data = invoiceData[selectedInvoice];
+                // Update the displayed values
+                const infoBoxes = document.querySelectorAll('.info-value.amount');
+                if (infoBoxes.length >= 2) {
+                    infoBoxes[0].textContent = `₹${data.walletAvailable}`;
+                    infoBoxes[1].textContent = `₹${data.invoiceDue.toFixed(2)}`;
+                }
+            }
+        }
+
+        function submitApplyWallet() {
+            const form = document.getElementById('applyWalletForm');
+            
+            // Validate form
+            if (!form.checkValidity()) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const invoice = document.getElementById('invoiceSelect').value;
+            const amount = document.getElementById('amountToApply').value;
+            const invoiceLabel = document.getElementById('invoiceSelect').options[document.getElementById('invoiceSelect').selectedIndex].text;
+
+            // Validate amount
+            if (parseFloat(amount) <= 0) {
+                alert('Please enter an amount greater than 0');
+                return;
+            }
+
+            // Show success message
+            alert(`Prepaid wallet applied successfully!\n\nInvoice: ${invoiceLabel}\nAmount Applied: ₹${parseFloat(amount).toFixed(2)}`);
+
+            closeApplyWalletModal();
+        }
+
+        // Close modal when clicking outside of it
+        document.getElementById('applyWalletModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeApplyWalletModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeApplyWalletModal();
+            }
+        });
+    </script>
+</body>
+</html>

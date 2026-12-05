@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscriptions & Billing Operations - Subscriptions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e8ecf1;
+            padding: 24px 0;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 24px 20px;
+            border-bottom: 1px solid #e8ecf1;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0969da;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .sidebar-logo svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-section-label {
+            padding: 12px 20px 8px 20px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            border-radius: 0;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .sidebar-menu a.active {
+            background: #f0f6ff;
+            border-left-color: #0969da;
+            color: #0969da;
+            font-weight: 600;
+        }
+
+        .sidebar-menu a svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            background: #fff3cd;
+            color: #856404;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 20px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+            border-color: #0969da;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+            border-color: #0860ca;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== TABS ===== */
+        .tabs-container {
+            background: white;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 0 28px;
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 16px 0;
+            border: none;
+            background: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: #333;
+        }
+
+        .tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        /* ===== SUB-TABS ===== */
+        .sub-tabs-container {
+            background: white;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 0 28px;
+            display: flex;
+            gap: 32px;
+            overflow-x: auto;
+        }
+
+        .sub-tab {
+            padding: 12px 0;
+            border: none;
+            background: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-transform: capitalize;
+        }
+
+        .sub-tab:hover {
+            color: #666;
+        }
+
+        .sub-tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ===== SEARCH & FILTERS ===== */
+        .search-filters {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+            color: #333;
+        }
+
+        .search-box input::placeholder {
+            color: #999;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .filter-select {
+            padding: 10px 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            min-width: 80px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23333' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            padding-right: 28px;
+        }
+
+        .filter-select:hover {
+            border-color: #c5cdd9;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #0969da;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e8ecf1;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: #f9fafb;
+            border-bottom: 1px solid #e8ecf1;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e8ecf1;
+            color: #333;
+        }
+
+        tbody tr:hover {
+            background: #f5f7fa;
+        }
+
+        .org-name {
+            font-weight: 600;
+            color: #0969da;
+        }
+
+        .org-code {
+            font-size: 11px;
+            color: #999;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .plan-type {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .plan-cycle {
+            font-size: 11px;
+            color: #999;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .amount {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #d4f4dd;
+            color: #0a7a2b;
+        }
+
+        .status-past-due {
+            background: #ffdfd3;
+            color: #bf3100;
+        }
+
+        .status-trial {
+            background: #d7ecff;
+            color: #0969da;
+        }
+
+        .status-suspended {
+            background: #f8d7da;
+            color: #d1500f;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #0969da;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 0;
+            margin-right: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            text-decoration: underline;
+        }
+
+        .action-btn:last-child {
+            margin-right: 0;
+        }
+
+        /* ===== PAGINATION ===== */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 16px;
+            border-top: 1px solid #e8ecf1;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #d0d7de;
+            border-radius: 4px;
+            background: white;
+            color: #333;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #f6f8fa;
+            border-color: #c5cdd9;
+        }
+
+        .pagination-btn:disabled {
+            color: #999;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+            </svg>
+            JEWELSPHERE
+        </div>
+
+        <!-- CORE OPERATIONS -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">CORE OPERATIONS</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>Dashboard</a></li>
+                <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Organization <span class="sidebar-badge">100</span></a></li>
+                <li><a href="#">Onboarding</a></li>
+                <li><a href="#" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>Subscriptions & Billing</a></li>
+            </ul>
+        </div>
+
+        <!-- API & PLATFORM -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">API & PLATFORM</div>
+            <ul class="sidebar-menu">
+                <li><a href="#">API Usage & Cost</a></li>
+                <li><a href="#">API Management</a></li>
+                <li><a href="#">Rate Limits & Policies</a></li>
+                <li><a href="#">Integrations</a></li>
+                <li><a href="#">White-Label & Domains</a></li>
+            </ul>
+        </div>
+
+        <!-- GOVERNANCE -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-label">GOVERNANCE</div>
+            <ul class="sidebar-menu">
+                <li><a href="#">Usage Analytics</a></li>
+                <li><a href="#">Cost & Budget Rules</a></li>
+                <li><a href="#">Alerts & Incidents <span class="sidebar-badge">12</span></a></li>
+                <li><a href="#">Reports & Exports</a></li>
+                <li><a href="#">System Health</a></li>
+                <li><a href="#">Administration</a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1 class="header-title">Subscriptions & Billing Operations</h1>
+                <p class="header-subtitle">Multi-Client SaaS plans, 5S-SUI ERP marketplace, GST invoicing, receivables ledger & cost guardrails.</p>
+            </div>
+            <div class="header-right">
+                <button class="btn">+ New Sale</button>
+                <button class="btn">+ Create Invoice</button>
+                <button class="btn btn-primary">+ Add Subscription</button>
+            </div>
+        </div>
+
+        <!-- Main Tabs -->
+        <div class="tabs-container">
+            <button class="tab">Overview</button>
+            <button class="tab">Organizations</button>
+            <button class="tab">Plans & Pricing</button>
+            <button class="tab active">Subscriptions</button>
+            <button class="tab">Billing & Invoices</button>
+            <button class="tab">Payments & Collections</button>
+            <button class="tab">Usage & Costs</button>
+            <button class="tab">Finance</button>
+            <button class="tab">Revenue Analytics</button>
+        </div>
+
+        <!-- Sub-Tabs -->
+        <div class="sub-tabs-container">
+            <button class="sub-tab active">Subscriptions</button>
+            <button class="sub-tab">Licences & entitlements</button>
+            <button class="sub-tab">Renewals & recovery</button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Search & Filters -->
+            <div class="search-filters">
+                <div class="search-box">
+                    <input type="text" placeholder="Search Clients (name, ID, owner, city, domain)...">
+                </div>
+                <div class="filter-group">
+                    <select class="filter-select">
+                        <option>All</option>
+                        <option>Active</option>
+                        <option>Inactive</option>
+                    </select>
+                    <select class="filter-select">
+                        <option>All</option>
+                        <option>Enterprise</option>
+                        <option>Growth</option>
+                        <option>Starter</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th>Plan / Cycle</th>
+                            <th>Quotes</th>
+                            <th>Cycle Amount</th>
+                            <th>Next Billing</th>
+                            <th>Auto-Renew</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="org-name">Shri Darshan Jewellers</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Enterprise</div>
+                                <span class="plan-cycle">18 br - 248 usr</span>
+                            </td>
+                            <td>₹27,498.00</td>
+                            <td class="amount">₹27,498.00</td>
+                            <td>13 Dec 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Kalyan Jewels</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Enterprise</div>
+                                <span class="plan-cycle">18 br - 231 usr</span>
+                            </td>
+                            <td>₹2,84,988.60</td>
+                            <td class="amount">₹2,84,988.60</td>
+                            <td>19 Dec 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Malabar Gold & Diamonds</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Growth</div>
+                                <span class="plan-cycle">14 br - 206 usr</span>
+                            </td>
+                            <td>₹1,19,988.00</td>
+                            <td class="amount">₹1,19,988.00</td>
+                            <td>26 Dec 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Tanishq Jewellery</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Enterprise</div>
+                                <span class="plan-cycle">11 br - 174 usr</span>
+                            </td>
+                            <td>₹24,999.00</td>
+                            <td class="amount">₹24,999.00</td>
+                            <td>07 Dec 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Joyalukkas</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Growth</div>
+                                <span class="plan-cycle">9 br - 139 usr</span>
+                            </td>
+                            <td>₹9,999.00</td>
+                            <td class="amount">₹9,999.00</td>
+                            <td>30 Nov 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-past-due">Past Due</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Bhima Jewellers</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Growth</div>
+                                <span class="plan-cycle">8 br - 126 usr</span>
+                            </td>
+                            <td>₹1,19,988.00</td>
+                            <td class="amount">₹1,19,988.00</td>
+                            <td>08 Jan 2027</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">P.C Chandra Jewellers</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Starter</div>
+                                <span class="plan-cycle">5 br - 68 usr</span>
+                            </td>
+                            <td>₹4,999.00</td>
+                            <td class="amount">₹4,999.00</td>
+                            <td>01 Jan 2027</td>
+                            <td>Off</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Lalithaa Jewellery</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Starter</div>
+                                <span class="plan-cycle">5 br - 61 usr</span>
+                            </td>
+                            <td>₹4,999.00</td>
+                            <td class="amount">₹4,999.00</td>
+                            <td>02 Dec 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-trial">Trial</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Sree Kumaran Thangamalihas</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Growth</div>
+                                <span class="plan-cycle">7 br - 98 usr</span>
+                            </td>
+                            <td>₹9,999.00</td>
+                            <td class="amount">₹9,999.00</td>
+                            <td>11 Dec 2026</td>
+                            <td>On</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="org-name">Riddhisiddhi Jewellers</div>
+                                <span class="org-code">SDB-9412</span>
+                            </td>
+                            <td>
+                                <div class="plan-type">Starter</div>
+                                <span class="plan-cycle">2 br - 10 usr</span>
+                            </td>
+                            <td>₹4,999.00</td>
+                            <td class="amount">₹4,999.00</td>
+                            <td>28 Nov 2026</td>
+                            <td>Off</td>
+                            <td><span class="status-badge status-suspended">Suspended</span></td>
+                            <td><button class="action-btn">Manage</button><button class="action-btn">Prorate</button><button class="action-btn">Schedule</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <span>Showing page 1 of 100 subscriptions</span>
+                    <div class="pagination-buttons">
+                        <button class="pagination-btn" disabled>Prev</button>
+                        <button class="pagination-btn">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

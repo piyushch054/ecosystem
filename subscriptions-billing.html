@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscriptions & Billing Operations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background-color: #f8f9fb;
+            border-right: 1px solid #e0e6ed;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 15px 20px;
+            border-bottom: 1px solid #e0e6ed;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #0066ff 0%, #0052cc 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s;
+            gap: 8px;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: #eef2f8;
+            color: #333;
+        }
+
+        .sidebar-menu a.active {
+            background-color: #e3f2fd;
+            color: #0066ff;
+            border-left: 3px solid #0066ff;
+            padding-left: 12px;
+        }
+
+        .menu-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-section-title {
+            padding: 15px 15px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background-color: white;
+            border-bottom: 1px solid #e0e6ed;
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: #999;
+            display: flex;
+            gap: 8px;
+        }
+
+        .breadcrumb span {
+            color: #666;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: #f5f7fa;
+            border: 1px solid #e0e6ed;
+            border-radius: 6px;
+            padding: 6px 12px;
+            gap: 8px;
+            flex: 0.3;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            flex: 1;
+            color: #333;
+        }
+
+        .search-bar input::placeholder {
+            color: #999;
+        }
+
+        .search-icon {
+            width: 16px;
+            height: 16px;
+            color: #999;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid #e0e6ed;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background-color: #f5f7fa;
+            border-color: #d0d6dd;
+        }
+
+        .admin-label {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background-color: #f5f7fa;
+        }
+
+        .content-header {
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .content-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: #0066ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0052cc;
+            box-shadow: 0 2px 8px rgba(0, 102, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #0066ff;
+            border: 1px solid #0066ff;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f0f7ff;
+        }
+
+        .btn-add {
+            background-color: white;
+            color: #0066ff;
+            border: 1px solid #0066ff;
+        }
+
+        .btn-add:hover {
+            background-color: #f0f7ff;
+        }
+
+        .btn::before {
+            content: '+';
+            font-weight: 700;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background-color: white;
+            border-bottom: 1px solid #e0e6ed;
+            padding: 0 25px;
+            margin: 0 -25px 25px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            justify-content: flex-start;
+            list-style: none;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            margin-bottom: -1px;
+        }
+
+        .tab:hover {
+            color: #333;
+        }
+
+        .tab.active {
+            color: #0066ff;
+            border-bottom-color: #0066ff;
+        }
+
+        /* Section Header */
+        .section-header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 20px;
+            height: 20px;
+            background-color: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0066ff;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .section-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .section-tab {
+            padding: 10px 15px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            margin-bottom: -1px;
+        }
+
+        .section-tab:hover {
+            color: #333;
+        }
+
+        .section-tab.active {
+            color: #0066ff;
+            border-bottom-color: #0066ff;
+        }
+
+        /* Cards Section */
+        .cards-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .card {
+            background-color: white;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .card-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .card-status.active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .card-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .card-value {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding-top: 15px;
+            border-top: 1px solid #e0e6ed;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid #d0d6dd;
+            background-color: white;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-small:hover {
+            background-color: #f5f7fa;
+            border-color: #c0c6cd;
+        }
+
+        .btn-small.primary {
+            background-color: #0066ff;
+            color: white;
+            border-color: #0066ff;
+        }
+
+        .btn-small.primary:hover {
+            background-color: #0052cc;
+            border-color: #0052cc;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .card-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e0e6ed;
+            }
+
+            .topbar {
+                flex-direction: column;
+                gap: 10px;
+                height: auto;
+                padding: 15px;
+            }
+
+            .topbar-left,
+            .topbar-right {
+                width: 100%;
+            }
+
+            .search-bar {
+                flex: 1;
+            }
+
+            .content-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d0d6dd;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c0c6cd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">EC</div>
+                    <span>Enterprise Control Center</span>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="#"><span class="menu-icon">📊</span> Dashboard</a></li>
+                <li><a href="#"><span class="menu-icon">🏢</span> Organization</a></li>
+                <li><a href="#"><span class="menu-icon">🚀</span> Onboarding</a></li>
+            </ul>
+
+            <div class="sidebar-section-title">Core Services</div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active"><span class="menu-icon">💳</span> Subscriptions & Billing</a></li>
+            </ul>
+
+            <div class="sidebar-section-title">API & Automation</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span class="menu-icon">📈</span> API Usage & Cost</a></li>
+                <li><a href="#"><span class="menu-icon">⚙️</span> API Management</a></li>
+                <li><a href="#"><span class="menu-icon">📊</span> Rate Limits & Policies</a></li>
+                <li><a href="#"><span class="menu-icon">🔌</span> Webhooks & Features</a></li>
+            </ul>
+
+            <div class="sidebar-section-title">Governance</div>
+            <ul class="sidebar-menu">
+                <li><a href="#"><span class="menu-icon">📊</span> Usage Analytics</a></li>
+                <li><a href="#"><span class="menu-icon">💰</span> Cost & Budget Rules</a></li>
+                <li><a href="#"><span class="menu-icon">⚠️</span> Alerts & Incidents</a></li>
+                <li><a href="#"><span class="menu-icon">📤</span> Reports & Exports</a></li>
+                <li><a href="#"><span class="menu-icon">❤️</span> System Health</a></li>
+                <li><a href="#"><span class="menu-icon">🔧</span> Administration</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="breadcrumb">
+                        <span>Enterprise Control Center</span>
+                        <span>/</span>
+                        <span>Subscriptions & Billing</span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search Orgs, APIs, request ID, or cust...">
+                    </div>
+                    <button class="icon-btn">🔔</button>
+                    <button class="icon-btn">⚙️</button>
+                    <div class="admin-label">Super Admin</div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Page Header -->
+                <div class="content-header">
+                    <div class="page-title">Subscriptions & Billing Operations</div>
+                    <div class="page-subtitle">Multi-tenant Saas plans, 50-50 User management, ISV invoice, recurring billings, priceable billings & cost guardrails.</div>
+                    <div class="content-actions">
+                        <button class="btn btn-secondary">New Sale</button>
+                        <button class="btn btn-secondary">Create Invoice</button>
+                        <button class="btn btn-primary">Add Subscription</button>
+                    </div>
+                </div>
+
+                <!-- Main Tabs -->
+                <div class="tabs-container">
+                    <ul class="tabs">
+                        <li><button class="tab active">Overview</button></li>
+                        <li><button class="tab">Organizations</button></li>
+                        <li><button class="tab">Plans & Pricing</button></li>
+                        <li><button class="tab">Subscriptions</button></li>
+                        <li><button class="tab">Billing & Invoices</button></li>
+                        <li><button class="tab">Payments & Collections</button></li>
+                        <li><button class="tab">Usage & Costs</button></li>
+                        <li><button class="tab">Finance</button></li>
+                        <li><button class="tab">Revenue Analytics</button></li>
+                    </ul>
+                </div>
+
+                <!-- Section Header -->
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <div class="section-icon">📦</div>
+                        <div>
+                            <div class="section-title">Module Sales Operations & Addons</div>
+                            <div class="section-subtitle">Configure billable add-on's on sales, custom subscriptions, and embedded plan migrations</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary">New Sale / Quote</button>
+                </div>
+
+                <!-- Section Tabs -->
+                <div style="background-color: white; padding: 0 20px; border-radius: 8px; margin-bottom: 20px; border-bottom: 1px solid #e0e6ed;">
+                    <div class="section-tabs">
+                        <button class="section-tab active">Wallets/Payments</button>
+                        <button class="section-tab">Plans & addons</button>
+                        <button class="section-tab">Billing Addons</button>
+                    </div>
+                </div>
+
+                <!-- Summary Info -->
+                <div style="background-color: white; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #666;">
+                    <strong>Subscriptions (3)</strong>
+                </div>
+
+                <!-- Table -->
+                <div style="background-color: white; border-radius: 8px; overflow: hidden; border: 1px solid #e0e6ed;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="background-color: #f8f9fb; border-bottom: 1px solid #e0e6ed;">
+                            <tr>
+                                <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.3px;">Company Name</th>
+                                <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.3px;">Current Plan</th>
+                                <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.3px;">To Plan</th>
+                                <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.3px;">Effective Date</th>
+                                <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.3px;">Status</th>
+                                <th style="padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.3px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #e0e6ed;">
+                                <td style="padding: 16px; font-size: 13px; color: #333; font-weight: 500;">Azure Diamond Studio</td>
+                                <td style="padding: 16px; font-size: 13px; color: #666;">Starter</td>
+                                <td style="padding: 16px; font-size: 13px; color: #333; font-weight: 500;">Growth</td>
+                                <td style="padding: 16px; font-size: 13px; color: #666;">17 Dec 2026</td>
+                                <td style="padding: 16px; font-size: 12px;">
+                                    <span style="background-color: #fff3cd; color: #856404; padding: 4px 10px; border-radius: 12px; font-weight: 600;">Scheduled</span>
+                                </td>
+                                <td style="padding: 16px; text-align: right;">
+                                    <button class="btn-small">Cancel</button>
+                                    <button class="btn-small primary" style="margin-left: 6px;">Apply Now</button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #e0e6ed;">
+                                <td style="padding: 16px; font-size: 13px; color: #333; font-weight: 500;">Premium Enterprise Co</td>
+                                <td style="padding: 16px; font-size: 13px; color: #666;">Enterprise</td>
+                                <td style="padding: 16px; font-size: 13px; color: #333; font-weight: 500;">Premium</td>
+                                <td style="padding: 16px; font-size: 13px; color: #666;">01 Jan 2026</td>
+                                <td style="padding: 16px; font-size: 12px;">
+                                    <span style="background-color: #d4edda; color: #155724; padding: 4px 10px; border-radius: 12px; font-weight: 600;">Active</span>
+                                </td>
+                                <td style="padding: 16px; text-align: right;">
+                                    <button class="btn-small">Cancel</button>
+                                    <button class="btn-small primary" style="margin-left: 6px;">Apply Now</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 16px; font-size: 13px; color: #333; font-weight: 500;">Tech Innovations Ltd</td>
+                                <td style="padding: 16px; font-size: 13px; color: #666;">Pro</td>
+                                <td style="padding: 16px; font-size: 13px; color: #333; font-weight: 500;">Enterprise</td>
+                                <td style="padding: 16px; font-size: 13px; color: #666;">15 Jan 2027</td>
+                                <td style="padding: 16px; font-size: 12px;">
+                                    <span style="background-color: #fff3cd; color: #856404; padding: 4px 10px; border-radius: 12px; font-weight: 600;">Scheduled</span>
+                                </td>
+                                <td style="padding: 16px; text-align: right;">
+                                    <button class="btn-small">Cancel</button>
+                                    <button class="btn-small primary" style="margin-left: 6px;">Apply Now</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

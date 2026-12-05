@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Payment Dispute / Chargeback</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* Navbar */
+        nav {
+            background: #ffffff;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .navbar-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0969da;
+        }
+
+        .navbar-breadcrumb {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .navbar-breadcrumb span {
+            margin: 0 5px;
+        }
+
+        .navbar-search {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .navbar-search input {
+            width: 100%;
+            padding: 8px 12px 8px 32px;
+            border: 1px solid #d0d0d0;
+            border-radius: 20px;
+            font-size: 13px;
+            background: #f9f9f9;
+        }
+
+        .navbar-search::before {
+            content: '🔍';
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .navbar-user {
+            width: 36px;
+            height: 36px;
+            background: #0969da;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Sidebar */
+        aside {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 240px;
+            height: calc(100vh - 60px);
+            background: #ffffff;
+            border-right: 1px solid #e5e5e5;
+            overflow-y: auto;
+            padding: 20px 0;
+            z-index: 50;
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section-title {
+            padding: 0 20px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-item {
+            padding: 10px 20px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-item:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .sidebar-item.active {
+            background: #dcf8ef;
+            color: #0a7e43;
+            font-weight: 600;
+            border-left: 3px solid #0a7e43;
+            padding-left: 17px;
+        }
+
+        .sidebar-item-badge {
+            margin-left: auto;
+            background: #ff4444;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 240px;
+            padding: 40px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .page-description {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e5e5e5;
+            padding-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            border: 1px solid #d0d0d0;
+        }
+
+        .btn-secondary:hover {
+            background: #eeeeee;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #f9f9f9;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e5e5e5;
+        }
+
+        tbody td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e5e5;
+            font-size: 13px;
+            color: #333;
+        }
+
+        tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        .amount {
+            color: #0969da;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-open {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-disputed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding: 20px 24px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .modal-footer .btn {
+            min-width: 100px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            aside {
+                width: 200px;
+            }
+
+            main {
+                margin-left: 200px;
+                padding: 20px;
+            }
+
+            .modal {
+                width: 95%;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .content-section {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            aside {
+                display: none;
+            }
+
+            main {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            nav {
+                padding: 12px 15px;
+            }
+
+            .navbar-search {
+                display: none;
+            }
+
+            .page-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <div class="navbar-left">
+            <div class="navbar-logo">🎛️ JELLICORP</div>
+            <div class="navbar-breadcrumb">
+                🏢 <span>Enterprise Control Centre</span>
+            </div>
+            <div class="navbar-breadcrumb">
+                Administration & Billing
+            </div>
+        </div>
+        <div class="navbar-search">
+            <input type="text" placeholder="Search Clients, API, Request ID, or cost...">
+        </div>
+        <div class="navbar-right">
+            <div class="navbar-icon">🔔</div>
+            <div class="navbar-user">SA</div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside>
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Core Operations</div>
+            <div class="sidebar-item">📊 Dashboard</div>
+            <div class="sidebar-item">🏢 Organization</div>
+            <div class="sidebar-item">🚀 Onboarding</div>
+            <div class="sidebar-item active">💳 Subscriptions & Billing</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">API & Platform</div>
+            <div class="sidebar-item">📈 API Usage & Cost</div>
+            <div class="sidebar-item">⚙️ API Management</div>
+            <div class="sidebar-item">📊 Rate Limits & Policies</div>
+            <div class="sidebar-item">🔧 Modules & Features</div>
+            <div class="sidebar-item">🔗 Integrations</div>
+            <div class="sidebar-item">🌐 White-Label & Domains</div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">Governance</div>
+            <div class="sidebar-item">📊 Usage Analytics</div>
+            <div class="sidebar-item">📋 Cost & Budget Rules</div>
+            <div class="sidebar-item">⚠️ Alerts & Incidents <span class="sidebar-item-badge">12</span></div>
+            <div class="sidebar-item">📄 Reports & Exports</div>
+            <div class="sidebar-item">🏥 System Health</div>
+            <div class="sidebar-item">👨‍💼 Administration</div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <div class="page-header">
+            <h1 class="page-title">Subscriptions & Billing Operations</h1>
+            <p class="page-description">Manage subscriptions, billing, payments, receivables, refunds, issues & cost guardrails</p>
+        </div>
+
+        <!-- Tabs -->
+        <div style="margin-bottom: 30px; display: flex; gap: 0; border-bottom: 2px solid #e5e5e5;">
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Overview</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Organizations</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Plans & Pricing</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Subscriptions</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Billing & Invoices</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #0969da; cursor: pointer; border-bottom: 3px solid #0969da;">Payments & Collections</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Usage & Costs</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Finance</div>
+            <div style="padding: 12px 20px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Revenue Analytics</div>
+        </div>
+
+        <!-- Sub-tabs -->
+        <div style="margin-bottom: 30px; display: flex; gap: 0; border-bottom: 2px solid #f0f0f0;">
+            <div style="padding: 12px 20px; font-size: 13px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Payments & Refunds</div>
+            <div style="padding: 12px 20px; font-size: 13px; color: #666; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;">Wallet & Prepaid Credits</div>
+            <div style="padding: 12px 20px; font-size: 13px; color: #0969da; cursor: pointer; border-bottom: 3px solid #0969da;">Disputes & Chargebacks</div>
+        </div>
+
+        <!-- Disputes Section -->
+        <div class="content-section">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">Disputes & Chargebacks</div>
+                    <div style="font-size: 13px; color: #666; margin-top: 4px;">Track and manage payment disputes and chargeback claims</div>
+                </div>
+                <button class="btn btn-primary" onclick="openDisputeModal()">+ Open Dispute</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dispute ID</th>
+                        <th>Payment</th>
+                        <th>Organization</th>
+                        <th>Amount</th>
+                        <th>Reason</th>
+                        <th>Opened Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>DIS-451</td>
+                        <td>PAY-08289</td>
+                        <td>Kalyan Jewels Pvt Ltd</td>
+                        <td class="amount">₹10,000.00</td>
+                        <td>Unauthorised bank debit claim</td>
+                        <td>03 Dec 2026</td>
+                        <td><span class="status-badge status-open">Open</span></td>
+                        <td style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">View</button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Manage</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>DIS-450</td>
+                        <td>PAY-08287</td>
+                        <td>Shree Darshan Jewellery</td>
+                        <td class="amount">₹5,500.00</td>
+                        <td>Chargeback dispute from customer</td>
+                        <td>01 Dec 2026</td>
+                        <td><span class="status-badge status-resolved">Resolved</span></td>
+                        <td style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">View</button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Details</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>DIS-449</td>
+                        <td>PAY-08285</td>
+                        <td>Pragati Jewellers</td>
+                        <td class="amount">₹2,250.00</td>
+                        <td>Duplicate charge complaint</td>
+                        <td>28 Nov 2026</td>
+                        <td><span class="status-badge status-open">Open</span></td>
+                        <td style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">View</button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Manage</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>DIS-448</td>
+                        <td>PAY-08283</td>
+                        <td>Kumar Diamonds</td>
+                        <td class="amount">₹29,400.62</td>
+                        <td>Service not provided - refund requested</td>
+                        <td>25 Nov 2026</td>
+                        <td><span class="status-badge status-disputed">Disputed</span></td>
+                        <td style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">View</button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Manage</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal - Open Payment Dispute / Chargeback -->
+    <div class="modal-overlay" id="disputeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Open Payment Dispute / Chargeback</h2>
+                <button class="modal-close" onclick="closeDisputeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Settled Payment</label>
+                    <select class="form-control" id="settlementPayment" onchange="updatePaymentDetails()">
+                        <option value="">Select payment</option>
+                        <option value="pay-450788">Pay - 450788 Shree Darshan Jewellery</option>
+                        <option value="pay-450789">Pay - 450789 Kalyan Jewels Pvt Ltd</option>
+                        <option value="pay-450790">Pay - 450790 Pragati Jewellers</option>
+                        <option value="pay-450791">Pay - 450791 Kumar Diamonds</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Disputed Amount (₹)</label>
+                    <input type="number" class="form-control" id="disputedAmount" placeholder="Enter amount" step="0.01" value="29400.62">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Chargeback Reason</label>
+                    <textarea class="form-control" id="chargebackReason" placeholder="e.g. Unauthorised bank debit claim"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDisputeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitDispute()">Log Dispute</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openDisputeModal() {
+            document.getElementById('disputeModal').classList.add('active');
+            document.getElementById('settlementPayment').value = 'pay-450788';
+            document.getElementById('disputedAmount').value = '29400.62';
+            document.getElementById('chargebackReason').value = '';
+        }
+
+        function closeDisputeModal() {
+            document.getElementById('disputeModal').classList.remove('active');
+            document.getElementById('settlementPayment').value = '';
+            document.getElementById('disputedAmount').value = '';
+            document.getElementById('chargebackReason').value = '';
+        }
+
+        function updatePaymentDetails() {
+            const paymentSelect = document.getElementById('settlementPayment');
+            const amountMap = {
+                'pay-450788': '5500.00',
+                'pay-450789': '10000.00',
+                'pay-450790': '2250.00',
+                'pay-450791': '29400.62'
+            };
+            const selectedAmount = amountMap[paymentSelect.value] || '';
+            document.getElementById('disputedAmount').value = selectedAmount;
+        }
+
+        function submitDispute() {
+            const payment = document.getElementById('settlementPayment').value;
+            const amount = document.getElementById('disputedAmount').value;
+            const reason = document.getElementById('chargebackReason').value;
+
+            if (!payment) {
+                alert('Please select a payment');
+                return;
+            }
+
+            if (!amount || parseFloat(amount) <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            if (!reason) {
+                alert('Please enter a chargeback reason');
+                return;
+            }
+
+            alert(`Dispute logged successfully!\n\nPayment: ${payment}\nAmount: ₹${amount}\nReason: ${reason}`);
+            closeDisputeModal();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('disputeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDisputeModal();
+            }
+        });
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDisputeModal();
+            }
+        });
+    </script>
+</body>
+</html>

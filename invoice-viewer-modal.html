@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Viewer - JSIN/IV/2026-27/2609</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .close-button:hover {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .modal-content {
+            padding: 32px;
+        }
+
+        .invoice-container {
+            background: white;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 32px;
+            gap: 32px;
+        }
+
+        .company-info {
+            flex: 1;
+        }
+
+        .company-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .company-details {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .invoice-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            font-size: 13px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .meta-value {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .invoice-title {
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .invoice-title-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .invoice-ref {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .invoice-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        .bill-to, .ship-to {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .bill-to-content, .ship-to-content {
+            font-size: 14px;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        .bill-to-name, .ship-to-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .bill-to-id, .ship-to-id {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .items-section {
+            margin-bottom: 32px;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .items-table thead {
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .items-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .items-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            color: #1f2937;
+        }
+
+        .items-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .item-description {
+            font-weight: 500;
+        }
+
+        .item-qty, .item-rate, .item-amount {
+            text-align: right;
+        }
+
+        .summary-section {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .summary-row.subtotal {
+            margin-bottom: 12px;
+        }
+
+        .summary-row.total {
+            font-size: 16px;
+            font-weight: 700;
+            padding: 12px 0;
+            border-top: 2px solid #e5e7eb;
+            border-bottom: 2px solid #e5e7eb;
+            margin: 12px 0;
+        }
+
+        .summary-row.balance-due {
+            font-size: 16px;
+            font-weight: 700;
+            color: #dc2626;
+            padding: 12px 0;
+        }
+
+        .summary-row.payment-received {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .summary-label {
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .summary-row.balance-due .summary-value {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            border-top: 1px solid #e5e7eb;
+            background: #f9fafb;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #0969da;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            transition: color 0.2s;
+        }
+
+        .action-link:hover {
+            color: #0860ca;
+        }
+
+        .action-link.secondary {
+            color: #6b7280;
+        }
+
+        .action-link.secondary:hover {
+            color: #4b5563;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+        }
+
+        .notes-section {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e7eb;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .modal {
+                max-width: 100%;
+                border-radius: 12px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+            }
+
+            .invoice-row {
+                grid-template-columns: 1fr;
+            }
+
+            .items-table {
+                font-size: 12px;
+            }
+
+            .items-table th,
+            .items-table td {
+                padding: 8px 12px;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .button-group {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Invoice Viewer - JSIN/IV/2026-27/2609</div>
+                <button class="close-button" onclick="closeModal()">×</button>
+            </div>
+
+            <div class="modal-content">
+                <div class="invoice-container">
+                    <!-- Invoice Header -->
+                    <div class="invoice-header">
+                        <div class="company-info">
+                            <div class="company-name">JewelSuite Technologies Pvt. Ltd.</div>
+                            <div class="company-details">
+                                GST/IN OFFICE/LOCATION
+                            </div>
+                        </div>
+                        <div class="invoice-title">
+                            <div class="invoice-title-text">TAX INVOICE</div>
+                            <div class="invoice-ref">JSIN/IV/2026-27/2609</div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Meta Information -->
+                    <div class="invoice-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Date</span>
+                            <span class="meta-value">05 Mar 2026</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Due</span>
+                            <span class="meta-value">11 Mar 2026</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Status</span>
+                            <span class="meta-value" style="color: #0969da;">Sent</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Reference</span>
+                            <span class="meta-value">INV-2609</span>
+                        </div>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
+
+                    <!-- Bill To and Ship To -->
+                    <div class="invoice-row">
+                        <div class="bill-to">
+                            <div class="section-title">Bill To</div>
+                            <div class="bill-to-content">
+                                <div class="bill-to-name">Shri Darshan Jewellery</div>
+                                <div>C-82, Ashok Nandyaam</div>
+                                <div>Pune 411001, MH</div>
+                                <div class="bill-to-id">Customer ID: SUB-0043</div>
+                            </div>
+                        </div>
+                        <div class="ship-to">
+                            <div class="section-title">Ship To</div>
+                            <div class="ship-to-content">
+                                <div class="ship-to-name">Shri Darshan Jewellery</div>
+                                <div>C-82, Ashok Nandyaam</div>
+                                <div>Pune 411001, MH</div>
+                                <div class="ship-to-id">Payment Terms: Due on date</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="items-section">
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Description</th>
+                                    <th>Qty</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td class="item-description">Custom subscription activation (10 items)</td>
+                                    <td class="item-qty">1</td>
+                                    <td class="item-rate">₹18,635.90</td>
+                                    <td class="item-amount">₹18,635.90</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary Section -->
+                    <div class="summary-section">
+                        <div class="summary-row subtotal">
+                            <span class="summary-label">Subtotal</span>
+                            <span class="summary-value">₹18,635.90</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Discount</span>
+                            <span class="summary-value">₹0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">GST (18%)</span>
+                            <span class="summary-value">₹3,355.86</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">IGST (18%)</span>
+                            <span class="summary-value">₹0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span class="summary-label">Invoice Total</span>
+                            <span class="summary-value">₹22,226.80</span>
+                        </div>
+                        <div class="summary-row payment-received">
+                            <span class="summary-label">Payments Received</span>
+                            <span class="summary-value">₹0.00</span>
+                        </div>
+                        <div class="summary-row balance-due">
+                            <span class="summary-label">Balance Due</span>
+                            <span class="summary-value">₹22,226.80</span>
+                        </div>
+                    </div>
+
+                    <!-- Notes Section -->
+                    <div class="notes-section">
+                        <strong>Terms:</strong> Payment due within 7 days. Please quote invoice number when making payment.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <div class="footer-actions">
+                    <button class="action-link secondary">
+                        📥 Export CSV
+                    </button>
+                    <button class="action-link secondary">
+                        🖨️ Print / Save PDF
+                    </button>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="recordPayment()">
+                        💳 Record Payment
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeModal()">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function closeModal() {
+            // In a real application, this would close the modal
+            alert('Modal closed. In production, this would trigger the actual close action.');
+        }
+
+        function recordPayment() {
+            // In a real application, this would open a payment recording dialog
+            alert('Opening payment recording dialog. In production, this would open a form for recording payment.');
+        }
+
+        // Close modal when clicking outside of it
+        document.querySelector('.modal-overlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Prevent modal close when clicking inside the modal
+        document.querySelector('.modal').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    </script>
+</body>
+</html>

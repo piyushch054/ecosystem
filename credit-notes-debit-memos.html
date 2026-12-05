@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Notes & Debit Memos - Subscriptions & Billing Operations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            padding: 24px 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            padding: 0 16px 24px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0969da;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 16px 12px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            color: #4b5563;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            gap: 8px;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f3f4f6;
+            color: #0969da;
+        }
+
+        .sidebar-menu a.active {
+            background: #e0ebff;
+            color: #0969da;
+            border-left: 3px solid #0969da;
+            padding-left: 13px;
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .badge {
+            margin-left: auto;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 240px;
+            flex: 1;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 24px 32px;
+            sticky: top;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #0969da;
+            border: 1px solid #0969da;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f7ff;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0969da;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 32px;
+            margin-bottom: 32px;
+        }
+
+        .tab {
+            padding: 16px 0;
+            border: none;
+            background: none;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            bottom: -1px;
+        }
+
+        .tab:hover {
+            color: #1f2937;
+        }
+
+        .tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 32px;
+            margin-bottom: 32px;
+        }
+
+        .sub-tab {
+            padding: 12px 0;
+            border: none;
+            background: none;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            bottom: -1px;
+        }
+
+        .sub-tab:hover {
+            color: #1f2937;
+        }
+
+        .sub-tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        /* Content */
+        .content {
+            padding: 0 32px 32px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-invoiced {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+        }
+
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+            }
+
+            .header {
+                padding: 20px 24px;
+            }
+
+            .content {
+                padding: 0 24px 24px;
+            }
+
+            .tabs,
+            .sub-tabs {
+                padding: 0 24px;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #1f2937;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-of-type {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 20px 24px;
+            border-top: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .modal-footer .btn {
+            padding: 10px 20px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -240px;
+                z-index: 1000;
+                width: 240px;
+                height: 100vh;
+                background: white;
+                transition: left 0.3s;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .tabs,
+            .sub-tabs {
+                overflow-x: auto;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .table {
+                font-size: 12px;
+            }
+
+            .table th,
+            .table td {
+                padding: 8px 12px;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-width: 100%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-text">JewelSuite</div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Core Operations</div>
+                <ul class="sidebar-menu">
+                    <li><a href="#"><span class="menu-icon">📊</span> Dashboard</a></li>
+                    <li><a href="#"><span class="menu-icon">🏢</span> Organization<span class="badge">100</span></a></li>
+                    <li><a href="#"><span class="menu-icon">📝</span> Onboarding</a></li>
+                    <li><a href="#" class="active"><span class="menu-icon">💳</span> Subscriptions & Billing</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">API & Platform</div>
+                <ul class="sidebar-menu">
+                    <li><a href="#"><span class="menu-icon">📡</span> API Usage & Cost</a></li>
+                    <li><a href="#"><span class="menu-icon">⚙️</span> API Management</a></li>
+                    <li><a href="#"><span class="menu-icon">📋</span> Rate Limits & Policies</a></li>
+                    <li><a href="#"><span class="menu-icon">🔌</span> Modules & Features</a></li>
+                    <li><a href="#"><span class="menu-icon">🔗</span> Integrations</a></li>
+                    <li><a href="#"><span class="menu-icon">🏷️</span> White-Label & Domains</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Governance</div>
+                <ul class="sidebar-menu">
+                    <li><a href="#"><span class="menu-icon">📈</span> Usage Analytics</a></li>
+                    <li><a href="#"><span class="menu-icon">💰</span> Cost & Budget Rules</a></li>
+                    <li><a href="#"><span class="menu-icon">🚨</span> Alerts & Incidents<span class="badge">12</span></a></li>
+                    <li><a href="#"><span class="menu-icon">📑</span> Reports & Exports</a></li>
+                    <li><a href="#"><span class="menu-icon">🏥</span> System Health</a></li>
+                    <li><a href="#"><span class="menu-icon">⚡</span> Administration</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <div class="header-title">Subscriptions & Billing Operations</div>
+                        <div class="header-subtitle">Multi-client SaaS plans, 50-500 user instances, SMS templating, receivables ledger & cost guardrails.</div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary">+ New Sale</button>
+                        <button class="btn btn-secondary">+ Create Invoice</button>
+                        <button class="btn btn-primary">+ Add Subscription</button>
+                        <div class="header-icon">👤</div>
+                    </div>
+                </div>
+
+                <!-- Main Tabs -->
+                <div class="tabs">
+                    <button class="tab">Overview</button>
+                    <button class="tab">Organizations</button>
+                    <button class="tab">Plans & Pricing</button>
+                    <button class="tab">Subscriptions</button>
+                    <button class="tab active">Billing & Invoices</button>
+                    <button class="tab">Payments & Collections</button>
+                    <button class="tab">Usage & Costs</button>
+                    <button class="tab">Finance</button>
+                    <button class="tab">Revenue Analytics</button>
+                </div>
+            </div>
+
+            <!-- Sub Tabs -->
+            <div style="padding: 0 32px; border-bottom: 1px solid #e5e7eb; margin-bottom: 32px;">
+                <div class="sub-tabs">
+                    <button class="sub-tab">Invoices & Credit memos</button>
+                    <button class="sub-tab">Billing engine</button>
+                    <button class="sub-tab active">Credit & debit adjustments</button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Credit Notes & Debit Memos Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Credit Notes & Debit Memos</div>
+                            <div class="card-subtitle">Adjust credit notes, grants, existing invoices or log one-time debit adjustments</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary">+ Issue Credit Note</button>
+                            <button class="btn btn-primary">+ New Debit Memo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Debit Memos Section -->
+                <div class="card">
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">Debit Memos / Additional Charges</div>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Organization</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                                <th class="text-right">Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>DEB-581</strong></td>
+                                <td>Shree Ganesh Jewellers</td>
+                                <td>On-site RFID scanner calibration & onboarding support</td>
+                                <td>03 Dec 2026</td>
+                                <td class="text-right"><strong>₹4,500.00</strong></td>
+                                <td><span class="status-badge status-invoiced">Invoiced</span></td>
+                                <td>Billed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Issued Credit Notes Section -->
+                <div class="card">
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">Issued Credit Notes (0)</div>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Credit Note #</th>
+                                <th>Invoices</th>
+                                <th>Organizations</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                                <th class="text-right">Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-state-text">No credit notes issued yet.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Credit Note Modal -->
+    <div class="modal" id="issueCreditNoteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Issue Credit Note</h2>
+                <button class="modal-close" onclick="closeModal('issueCreditNoteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group full">
+                    <label class="form-label">Digital Invoice</label>
+                    <select class="form-select" id="digitalInvoice">
+                        <option value="">Select an invoice...</option>
+                        <option value="JSIN/IV/2026-27/2609" selected>JSIN/IV/2026-27/2609</option>
+                        <option value="JSIN/IV/2026-27/2608">JSIN/IV/2026-27/2608</option>
+                        <option value="JSIN/IV/2026-27/2607">JSIN/IV/2026-27/2607</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label">Organization</label>
+                    <select class="form-select" id="organization">
+                        <option value="">Select organization...</option>
+                        <option value="shree-ganesh" selected>Shree Ganesh Jewellers</option>
+                        <option value="shri-darshan">Shri Darshan Jewellers</option>
+                        <option value="rajesh-jewels">Rajesh Jewels</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Credit Amount (₹)</label>
+                        <input type="number" class="form-input" id="creditAmount" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason</label>
+                        <select class="form-select" id="reason">
+                            <option value="">Select a reason...</option>
+                            <option value="service-adjustments" selected>Service adjustments</option>
+                            <option value="pricing-correction">Pricing correction</option>
+                            <option value="dispute-resolution">Dispute resolution</option>
+                            <option value="returns-refunds">Returns/Refunds</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label">Credit Note Date</label>
+                    <input type="date" class="form-input" id="creditDate">
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-textarea" id="notes" placeholder="Add any additional notes or comments..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('issueCreditNoteModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitCreditNote()">Issue Credit Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Debit Memo Modal -->
+    <div id="createDebitMemoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Create Debit Memo / Additional Charge</h2>
+                <button class="modal-close" onclick="closeModal('createDebitMemoModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group full">
+                    <label class="form-label">Subscription</label>
+                    <select class="form-select" id="debitSubscription">
+                        <option value="">Select subscription...</option>
+                        <option value="shree-ganesh" selected>Shree Ganesh Jewellers</option>
+                        <option value="shri-darshan">Shri Darshan Jewellers</option>
+                        <option value="rajesh-jewels">Rajesh Jewels</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label">Debit Charge (₹)</label>
+                    <input type="number" class="form-input" id="debitCharge" placeholder="0.00" min="0" step="0.01">
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label">Charge Reason</label>
+                    <input type="text" class="form-input" id="chargeReason" placeholder="e.g., Data migration engineering fee">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('createDebitMemoModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitDebitMemo()">Create Debit Memo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('creditDate').value = today;
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('issueCreditNoteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal('issueCreditNoteModal');
+            }
+        });
+
+        // Close debit memo modal when clicking outside
+        document.getElementById('createDebitMemoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal('createDebitMemoModal');
+            }
+        });
+
+        // Submit credit note
+        function submitCreditNote() {
+            const invoice = document.getElementById('digitalInvoice').value;
+            const org = document.getElementById('organization').value;
+            const amount = document.getElementById('creditAmount').value;
+            const reason = document.getElementById('reason').value;
+            const date = document.getElementById('creditDate').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!invoice || !org || !amount || !reason || !date) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (parseFloat(amount) <= 0) {
+                alert('Credit amount must be greater than 0');
+                return;
+            }
+
+            // Success notification
+            alert(`✓ Credit Note created successfully!\nInvoice: ${invoice}\nAmount: ₹${amount}\nReason: ${reason}`);
+            closeModal('issueCreditNoteModal');
+            
+            // Reset form
+            document.querySelectorAll('#issueCreditNoteModal input, #issueCreditNoteModal select, #issueCreditNoteModal textarea').forEach(el => {
+                if (el.id !== 'creditDate') el.value = '';
+                if (el.id === 'creditDate') el.value = today;
+            });
+        }
+
+        // Submit debit memo
+        function submitDebitMemo() {
+            const subscription = document.getElementById('debitSubscription').value;
+            const amount = document.getElementById('debitCharge').value;
+            const reason = document.getElementById('chargeReason').value;
+
+            if (!subscription || !amount || !reason) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (parseFloat(amount) <= 0) {
+                alert('Debit charge must be greater than 0');
+                return;
+            }
+
+            // Success notification
+            alert(`✓ Debit Memo created successfully!\nSubscription: ${subscription}\nAmount: ₹${amount}\nReason: ${reason}`);
+            closeModal('createDebitMemoModal');
+            
+            // Reset form
+            document.querySelectorAll('#createDebitMemoModal input, #createDebitMemoModal select').forEach(el => {
+                el.value = '';
+            });
+            document.getElementById('debitSubscription').value = '';
+        }
+
+        // Tab switching functionality
+        const mainTabs = document.querySelectorAll('.tabs .tab');
+        const subTabs = document.querySelectorAll('.sub-tabs .sub-tab');
+
+        mainTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                mainTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        subTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                subTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Button actions
+        document.querySelectorAll('.btn-primary, .btn-secondary').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (e.target.textContent.includes('Issue Credit Note')) {
+                    openModal('issueCreditNoteModal');
+                } else if (e.target.textContent.includes('New Debit Memo')) {
+                    openModal('createDebitMemoModal');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

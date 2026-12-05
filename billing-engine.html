@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Engine - Subscriptions & Billing Operations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            padding: 24px 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            padding: 0 16px 24px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0969da;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 16px 12px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            color: #4b5563;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            gap: 8px;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f3f4f6;
+            color: #0969da;
+        }
+
+        .sidebar-menu a.active {
+            background: #e0ebff;
+            color: #0969da;
+            border-left: 3px solid #0969da;
+            padding-left: 13px;
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .badge {
+            margin-left: auto;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 240px;
+            flex: 1;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 24px 32px;
+            sticky: top;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #0969da;
+            border: 1px solid #0969da;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f7ff;
+        }
+
+        .btn-primary {
+            background: #0969da;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0860ca;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0969da;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 32px;
+            margin-bottom: 32px;
+        }
+
+        .tab {
+            padding: 16px 0;
+            border: none;
+            background: none;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            bottom: -1px;
+        }
+
+        .tab:hover {
+            color: #1f2937;
+        }
+
+        .tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        .sub-tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 32px;
+            margin-bottom: 32px;
+        }
+
+        .sub-tab {
+            padding: 12px 0;
+            border: none;
+            background: none;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+            bottom: -1px;
+        }
+
+        .sub-tab:hover {
+            color: #1f2937;
+        }
+
+        .sub-tab.active {
+            color: #0969da;
+            border-bottom-color: #0969da;
+        }
+
+        /* Content */
+        .content {
+            padding: 0 32px 32px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .job-id {
+            font-weight: 600;
+            color: #0969da;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-enabled {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-disabled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+            }
+
+            .header {
+                padding: 20px 24px;
+            }
+
+            .content {
+                padding: 0 24px 24px;
+            }
+
+            .tabs,
+            .sub-tabs {
+                padding: 0 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -240px;
+                z-index: 1000;
+                width: 240px;
+                height: 100vh;
+                background: white;
+                transition: left 0.3s;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .tabs,
+            .sub-tabs {
+                overflow-x: auto;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .table {
+                font-size: 12px;
+            }
+
+            .table th,
+            .table td {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-text">JewelSuite</div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Core Operations</div>
+                <ul class="sidebar-menu">
+                    <li><a href="#"><span class="menu-icon">📊</span> Dashboard</a></li>
+                    <li><a href="#"><span class="menu-icon">🏢</span> Organization</a></li>
+                    <li><a href="#"><span class="menu-icon">📝</span> Onboarding</a></li>
+                    <li><a href="#" class="active"><span class="menu-icon">💳</span> Subscriptions & Billing</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">API & Platform</div>
+                <ul class="sidebar-menu">
+                    <li><a href="#"><span class="menu-icon">📡</span> API Usage & Cost</a></li>
+                    <li><a href="#"><span class="menu-icon">⚙️</span> API Management</a></li>
+                    <li><a href="#"><span class="menu-icon">📋</span> Rate Limits & Policies</a></li>
+                    <li><a href="#"><span class="menu-icon">🔌</span> Modules & Features</a></li>
+                    <li><a href="#"><span class="menu-icon">🔗</span> Integrations</a></li>
+                    <li><a href="#"><span class="menu-icon">🏷️</span> White-Label & Domains</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Governance</div>
+                <ul class="sidebar-menu">
+                    <li><a href="#"><span class="menu-icon">📈</span> Usage Analytics</a></li>
+                    <li><a href="#"><span class="menu-icon">💰</span> Cost & Budget Rules</a></li>
+                    <li><a href="#"><span class="menu-icon">🚨</span> Alerts & Incidents<span class="badge">12</span></a></li>
+                    <li><a href="#"><span class="menu-icon">📑</span> Reports & Exports</a></li>
+                    <li><a href="#"><span class="menu-icon">🏥</span> System Health</a></li>
+                    <li><a href="#"><span class="menu-icon">⚡</span> Administration</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <div class="header-title">Subscriptions & Billing Operations</div>
+                        <div class="header-subtitle">Multi-client SaaS plans, 50-500 user instances, SMS templating, receivables ledger & cost guardrails.</div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary">+ New Sale</button>
+                        <button class="btn btn-secondary">+ Create Invoice</button>
+                        <button class="btn btn-primary">+ Add Subscription</button>
+                        <div class="header-icon">👤</div>
+                    </div>
+                </div>
+
+                <!-- Main Tabs -->
+                <div class="tabs">
+                    <button class="tab">Overview</button>
+                    <button class="tab">Organizations</button>
+                    <button class="tab">Plans & Pricing</button>
+                    <button class="tab">Subscriptions</button>
+                    <button class="tab active">Billing & Invoices</button>
+                    <button class="tab">Payments & Collections</button>
+                    <button class="tab">Usage & Costs</button>
+                    <button class="tab">Finance</button>
+                    <button class="tab">Revenue Analytics</button>
+                </div>
+            </div>
+
+            <!-- Sub Tabs -->
+            <div style="padding: 0 32px; border-bottom: 1px solid #e5e7eb; margin-bottom: 32px;">
+                <div class="sub-tabs">
+                    <button class="sub-tab">Invoices & Credit memos</button>
+                    <button class="sub-tab active">Billing engine</button>
+                    <button class="sub-tab">Credit & debit adjustments</button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <!-- Billing Engine Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Automated Recurring Billing Engine</div>
+                            <div class="card-subtitle">Auto-invoicing • Enabled - Direct period 7 days - Evaluated accounts: 3</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-primary">▶ Run Due Billing Batch</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Batch Execution History Table -->
+                <div class="card">
+                    <div style="margin-bottom: 20px;">
+                        <div class="card-title">Batch Execution History</div>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Job ID</th>
+                                <th>Execution Date</th>
+                                <th class="text-center">Evaluated</th>
+                                <th class="text-center">Invoices Created</th>
+                                <th class="text-center">Shipped</th>
+                                <th class="text-right">Total Billed Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="job-id">JOB-1801</td>
+                                <td>27 Nov 2026</td>
+                                <td class="text-center">3</td>
+                                <td class="text-center">3</td>
+                                <td class="text-center">0</td>
+                                <td class="text-right">₹54,997.00</td>
+                            </tr>
+                            <tr>
+                                <td class="job-id">JOB-1802</td>
+                                <td>03 Dec 2026</td>
+                                <td class="text-center">2</td>
+                                <td class="text-center">1</td>
+                                <td class="text-center">1</td>
+                                <td class="text-right">₹27,498.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        const mainTabs = document.querySelectorAll('.tabs .tab');
+        const subTabs = document.querySelectorAll('.sub-tabs .sub-tab');
+
+        mainTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                mainTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        subTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                subTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Button actions
+        document.querySelector('.btn-primary').addEventListener('click', function() {
+            alert('Running billing batch... In production, this would trigger the batch execution.');
+        });
+    </script>
+</body>
+</html>
